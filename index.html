@@ -3,593 +3,1149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Web Toon Station</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<title>WEBTOON STATION · 독자 유지력 조기진단</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
-  :root {
-    --bg: #0a0a0f;
-    --surface: #12121a;
-    --surface2: #1a1a26;
-    --border: rgba(255,255,255,0.07);
-    --accent: #c8ff00;
-    --accent2: #ff6b35;
-    --text: #f0f0f0;
-    --muted: #666;
-    --purple: #8b5cf6;
+:root{
+  --ink:#1E2246; --ink-2:#5B6178; --ink-3:#8A90A6;
+  --line:#DADCE5; --line-2:#E8EAF0;
+  --bg:#F3F4F8; --panel:#FFFFFF; --panel-2:#F7F8FB;
+  --pri:#3D4CB5; --pri-soft:#E6E8F7;
+  --bad:#E5484D; --bad-soft:#FDE7E8;
+  --warn:#E0952B; --warn-soft:#FDF1DF;
+  --good:#13A89E; --good-soft:#DDF4F1;
+  --b-shade:rgba(61,76,181,.08); --l-shade:rgba(229,72,77,.08);
+  --s1:#3D4CB5; --s2:#13A89E; --s3:#E0952B; --s4:#E5484D; --s5:#8A90A6;
+  --shadow:0 1px 2px rgba(30,34,70,.06),0 2px 8px rgba(30,34,70,.04);
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#E9EAF2; --ink-2:#A9AEC4; --ink-3:#767C95;
+    --line:#2E3350; --line-2:#262A43;
+    --bg:#12142A; --panel:#1A1D36; --panel-2:#20243F;
+    --pri:#8C97F2; --pri-soft:#2A2F5C;
+    --bad:#FF6B70; --bad-soft:#3E2230;
+    --warn:#F2B35A; --warn-soft:#3B3020;
+    --good:#3CCFC3; --good-soft:#173A3C;
+    --b-shade:rgba(140,151,242,.10); --l-shade:rgba(255,107,112,.10);
+    --s1:#8C97F2; --s2:#3CCFC3; --s3:#F2B35A; --s4:#FF6B70; --s5:#767C95;
+    --shadow:none;
   }
+}
+:root[data-theme="dark"]{
+  --ink:#E9EAF2; --ink-2:#A9AEC4; --ink-3:#767C95;
+  --line:#2E3350; --line-2:#262A43;
+  --bg:#12142A; --panel:#1A1D36; --panel-2:#20243F;
+  --pri:#8C97F2; --pri-soft:#2A2F5C;
+  --bad:#FF6B70; --bad-soft:#3E2230;
+  --warn:#F2B35A; --warn-soft:#3B3020;
+  --good:#3CCFC3; --good-soft:#173A3C;
+  --b-shade:rgba(140,151,242,.10); --l-shade:rgba(255,107,112,.10);
+  --s1:#8C97F2; --s2:#3CCFC3; --s3:#F2B35A; --s4:#FF6B70; --s5:#767C95;
+  --shadow:none;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pri);text-decoration:none}
+.num{font-variant-numeric:tabular-nums}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+/* ── layout ── */
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.brand b{font-size:15px;letter-spacing:.08em;font-weight:800}
+.brand span{font-size:11px;color:var(--ink-3)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--ink-2);font-weight:500}
+.nav a .k{font-size:10px;font-weight:700;color:var(--ink-3);width:22px}
+.nav a:hover{background:var(--panel-2);color:var(--ink)}
+.nav a.on{background:var(--pri-soft);color:var(--pri);font-weight:700}
+.nav a.on .k{color:var(--pri)}
+.nav .sep{height:1px;background:var(--line-2);margin:8px 6px}
+.side .foot{margin-top:auto;font-size:11px;color:var(--ink-3);padding:0 8px;line-height:1.6}
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Noto Sans KR', sans-serif;
-    font-weight: 300;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search{position:relative;flex:1;min-width:220px;max-width:520px}
+.search input{width:100%;height:38px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 12px 0 34px;outline:none}
+.search input:focus{border-color:var(--pri)}
+.search .ic{position:absolute;left:12px;top:9px;color:var(--ink-3);font-size:14px}
+.sugg{position:absolute;top:42px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:360px;overflow:auto;display:none;z-index:30}
+.sugg.show{display:block}
+.sugg div{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.sugg div:hover,.sugg div.act{background:var(--panel-2)}
+.sugg small{color:var(--ink-3)}
+.meta{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
+.meta select{height:32px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 8px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--ink-3)}
+.dot.ok{background:var(--good)} .dot.err{background:var(--bad)} .dot.load{background:var(--warn)}
+.iconbtn{height:32px;min-width:32px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;padding:0 8px}
 
-  /* noise texture overlay */
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.4;
-  }
+.view{padding:24px 28px 60px;max-width:1360px;width:100%}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.ph h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.ph .sub{color:var(--ink-2);font-size:13px;margin-top:4px}
+.ph .crumb{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--pri);margin-bottom:4px}
+.lead{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--pri);border-radius:8px;padding:10px 14px;color:var(--ink-2);font-size:13px;margin-bottom:18px}
+.lead b{color:var(--ink)}
 
-  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.span2{grid-column:span 2}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);min-width:0}
+.card h3{font-size:14px;font-weight:700;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.card .desc{font-size:12px;color:var(--ink-3);margin-bottom:12px}
+.card .tag{font-size:10px;font-weight:700;color:var(--pri);background:var(--pri-soft);padding:2px 6px;border-radius:4px;letter-spacing:.04em}
+.mt{margin-top:16px}
 
-  /* HEADER */
-  header {
-    padding: 48px 0 32px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 40px;
-  }
-  .header-inner {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-  .logo-area { display: flex; align-items: baseline; gap: 12px; }
-  .logo {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 52px;
-    letter-spacing: 2px;
-    line-height: 1;
-    color: var(--accent);
-  }
-  .logo span { color: var(--text); opacity: 0.4; }
-  .subtitle {
-    font-size: 13px;
-    color: var(--muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-  .meta-info {
-    text-align: right;
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.8;
-  }
-  .meta-info strong { color: var(--accent); font-weight: 500; }
+.kpi{display:flex;flex-direction:column;gap:4px}
+.kpi .l{font-size:12px;color:var(--ink-2);font-weight:500}
+.kpi .v{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.kpi .v small{font-size:13px;font-weight:600;color:var(--ink-2);margin-left:2px}
+.kpi .s{font-size:12px;color:var(--ink-3)}
+.up{color:var(--good)} .down{color:var(--bad)} .muted{color:var(--ink-3)}
 
-  /* LOADING */
-  #loading {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 80px 0;
-    gap: 20px;
-  }
-  .spinner {
-    width: 40px; height: 40px;
-    border: 2px solid var(--border);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  #error-msg {
-    display: none;
-    background: rgba(255,100,50,0.1);
-    border: 1px solid rgba(255,100,50,0.3);
-    border-radius: 8px;
-    padding: 20px 24px;
-    font-size: 14px;
-    color: #ff9977;
-    line-height: 1.7;
-    margin: 20px 0;
-  }
+.chart{position:relative;height:280px}
+.chart.sm{height:220px} .chart.lg{height:340px}
 
-  /* STATS GRID */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 32px;
-  }
-  .stat-card {
-    background: var(--surface);
-    padding: 24px 20px;
-    position: relative;
-    overflow: hidden;
-    transition: background 0.2s;
-  }
-  .stat-card:hover { background: var(--surface2); }
-  .stat-card::after {
-    content: '';
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    height: 2px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.3s;
-  }
-  .stat-card:hover::after { transform: scaleX(1); }
-  .stat-label {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 10px;
-  }
-  .stat-value {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 38px;
-    letter-spacing: 1px;
-    color: var(--accent);
-    line-height: 1;
-    margin-bottom: 6px;
-  }
-  .stat-sub { font-size: 12px; color: var(--muted); }
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+.t th{text-align:left;font-size:11px;font-weight:700;color:var(--ink-3);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:.02em}
+.t th.sort{cursor:pointer;user-select:none} .t th.sort:hover{color:var(--ink)}
+.t td{padding:9px 10px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.t tr.click{cursor:pointer} .t tr.click:hover td{background:var(--panel-2)}
+.t td.r,.t th.r{text-align:right}
+.tw{overflow-x:auto}
 
-  /* CHARTS */
-  .charts-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 16px;
-  }
-  .chart-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 24px;
-  }
-  .chart-card.full { grid-column: 1 / -1; }
-  .chart-title {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .chart-title::before {
-    content: '';
-    display: inline-block;
-    width: 6px; height: 6px;
-    background: var(--accent);
-    border-radius: 50%;
-  }
-  .chart-wrap { position: relative; }
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.info{background:var(--pri-soft);color:var(--pri)}
+.pill.mute{background:var(--panel-2);color:var(--ink-3);border:1px solid var(--line)}
 
-  /* TOP 10 TABLE */
-  .top-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-  .top-table thead th {
-    text-align: left;
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding: 0 12px 12px;
-    border-bottom: 1px solid var(--border);
-  }
-  .top-table tbody tr {
-    border-bottom: 1px solid var(--border);
-    transition: background 0.15s;
-    cursor: default;
-  }
-  .top-table tbody tr:hover { background: var(--surface2); }
-  .top-table tbody td { padding: 11px 12px; color: var(--text); }
-  .rank-num {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 20px;
-    color: var(--muted);
-    width: 32px;
-  }
-  .rank-num.top3 { color: var(--accent); }
-  .webtoon-title { font-weight: 500; }
-  .tag-day {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 11px;
-    background: rgba(200,255,0,0.1);
-    color: var(--accent);
-    border: 1px solid rgba(200,255,0,0.2);
-  }
-  .bar-cell { width: 120px; }
-  .bar-bg {
-    height: 4px;
-    background: rgba(255,255,255,0.06);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    border-radius: 2px;
-    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-  }
+.btn{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--ink-3)}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-3)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2)}
+.field select,.field input,.field textarea{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 10px;outline:none;font-size:13px}
+.field textarea{min-height:64px;resize:vertical}
 
-  /* FOOTER */
-  footer {
-    margin-top: 48px;
-    padding: 24px 0 40px;
-    border-top: 1px solid var(--border);
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 2;
-  }
+.alert-item{display:flex;gap:12px;align-items:flex-start;padding:11px 4px;border-bottom:1px solid var(--line-2);cursor:pointer}
+.alert-item:last-child{border-bottom:0}
+.alert-item:hover{background:var(--panel-2)}
+.alert-item .bd{flex:1;min-width:0}
+.alert-item .ti{font-weight:700}
+.alert-item .ds{font-size:12px;color:var(--ink-2)}
 
-  /* ANIMATIONS */
-  .fade-in {
-    opacity: 0;
-    transform: translateY(16px);
-    animation: fadeUp 0.5s ease forwards;
-  }
-  @keyframes fadeUp {
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .delay-1 { animation-delay: 0.1s; }
-  .delay-2 { animation-delay: 0.2s; }
-  .delay-3 { animation-delay: 0.3s; }
-  .delay-4 { animation-delay: 0.4s; }
+.whead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.whead h2{font-size:20px;font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2)}
 
-  @media (max-width: 768px) {
-    .stats-grid { grid-template-columns: 1fr 1fr; }
-    .charts-row { grid-template-columns: 1fr; }
-    .logo { font-size: 36px; }
-    .bar-cell { display: none; }
-  }
+.gauge{position:relative;height:44px;margin-top:10px}
+.gauge .bar{position:absolute;left:0;right:0;top:18px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--bad-soft),var(--panel-2) 50%,var(--good-soft))}
+.gauge .med{position:absolute;top:10px;width:2px;height:24px;background:var(--ink-3)}
+.gauge .me{position:absolute;top:12px;width:14px;height:20px;border-radius:4px;background:var(--pri);transform:translateX(-7px);box-shadow:0 0 0 3px var(--panel)}
+.gauge .lab{position:absolute;top:36px;font-size:10px;color:var(--ink-3);transform:translateX(-50%);white-space:nowrap}
+.strip{position:relative;height:56px;margin-top:6px;border-top:1px solid var(--line-2)}
+.strip i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ink-3);opacity:.45;transform:translate(-3px,-3px)}
+.strip i.me{width:12px;height:12px;background:var(--pri);opacity:1;transform:translate(-6px,-6px);box-shadow:0 0 0 2px var(--panel)}
+
+.sim{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.sim .s{min-width:150px;flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--panel-2)}
+.sim .s:hover{border-color:var(--pri)}
+.sim .s b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sim .s .v{font-size:18px;font-weight:800;margin-top:4px}
+.sim .s small{color:var(--ink-3);font-size:11px}
+
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:transparent;padding:6px 11px;font-size:12px;cursor:pointer;color:var(--ink-2)}
+.seg button.on{background:var(--pri-soft);color:var(--pri);font-weight:700}
+
+.queue{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto}
+.qi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--panel)}
+.qi:hover{border-color:var(--ink-3)} .qi.on{border-color:var(--pri);background:var(--pri-soft)}
+.qi .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qi .h b{font-size:15px}
+.qi .f{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+
+.empty{border:1px dashed var(--line);border-radius:10px;padding:18px;color:var(--ink-2);font-size:13px;background:var(--panel-2)}
+.empty b{color:var(--ink)}
+.empty code{font-size:12px;background:var(--panel);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+.spec{font-size:12px;margin-top:10px}
+.spec td{padding:4px 8px;border-bottom:1px solid var(--line-2)}
+
+.heat{display:grid;grid-template-columns:28px repeat(24,1fr);gap:2px;font-size:10px;color:var(--ink-3)}
+.heat div{height:16px;border-radius:2px}
+.heat .hl{display:flex;align-items:center}
+
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:baseline}
+.vs .a{text-align:right;font-weight:800;font-size:20px;color:var(--s1)}
+.vs .b{font-weight:800;font-size:20px;color:var(--s2)}
+.vs .x{font-size:11px;color:var(--ink-3)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:120px 20px;color:var(--ink-2)}
+.loading .bars{display:flex;flex-direction:column;gap:6px;width:min(420px,90%)}
+.loading .lb{display:flex;justify-content:space-between;font-size:12px}
+.loading .pb{height:4px;background:var(--line-2);border-radius:2px;overflow:hidden}
+.loading .pb i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.report h2{font-size:16px;margin:4px 0 8px}
+.report ul{padding-left:18px;color:var(--ink-2);font-size:13px}
+.report li{margin:3px 0}
+.foot2{padding:18px 28px;color:var(--ink-3);font-size:11px;border-top:1px solid var(--line)}
+
+@media (max-width:1100px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;z-index:25;height:auto;flex-direction:row;align-items:center;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;gap:10px}
+  .brand span,.side .foot,.nav .sep{display:none}
+  .nav{flex-direction:row;gap:2px}
+  .nav a{white-space:nowrap;padding:7px 9px}
+  .nav a .k{display:none}
+  .top{position:static;padding:10px 16px}
+  .view{padding:16px 16px 48px}
+  .g2,.g3,.g4,.g5{grid-template-columns:minmax(0,1fr)}
+  .span2{grid-column:auto}
+  .foot2{padding:16px}
+}
+@media (max-width:480px){.brand{display:none}.meta label{font-size:11px}}
+@media print{
+  .side,.top,.noprint{display:none!important}
+  .app{display:block}
+  .card{break-inside:avoid;box-shadow:none}
+  body{background:#fff}
+}
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div class="header-inner">
-      <div class="logo-area">
-        <div class="logo">WEB TOON<span> </span>STATION</div>
-        <div class="subtitle">네이버 웹툰 트렌드 분석</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>WEBTOON STATION</b><span>독자 유지력 조기진단</span></div>
+    <nav class="nav" id="nav">
+      <a href="#/home" data-r="home"><span class="k">01</span>홈</a>
+      <a href="#/work" data-r="work"><span class="k">F1</span>작품 진단</a>
+      <a href="#/monitor" data-r="monitor"><span class="k">F2</span>72h 모니터</a>
+      <a href="#/fandom" data-r="fandom"><span class="k">F3</span>팬덤 구조</a>
+      <a href="#/episodes" data-r="episodes"><span class="k">F4</span>회차 진단</a>
+      <a href="#/report" data-r="report"><span class="k">06</span>주간 리포트</a>
+      <div class="sep"></div>
+      <a href="#/market" data-r="market"><span class="k">MK</span>시장 · 벤치마크</a>
+    </nav>
+    <div class="foot">네이버 웹툰 · 네이버 시리즈 공개 데이터<br>Google Sheets 실시간 연동<br>Data Station</div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="search">
+        <span class="ic">⌕</span>
+        <input id="q" type="search" placeholder="작품명 · 작가 · 해시태그 검색" autocomplete="off">
+        <div class="sugg" id="sugg"></div>
       </div>
-      <div class="meta-info">
-        수집일자: <strong id="collect-date">—</strong><br>
-        데이터 출처: Google Sheets (실시간)
+      <div class="sp"></div>
+      <div class="meta">
+        <span><span class="dot load" id="dot"></span> <span id="status">데이터 불러오는 중</span></span>
+        <label>순위 기준일 <select id="rankDate"></select></label>
+        <button class="iconbtn" id="reload" title="시트 다시 불러오기">↻</button>
+        <button class="iconbtn" id="theme" title="라이트/다크 전환">◐</button>
       </div>
-    </div>
-  </header>
-
-  <div id="loading">
-    <div class="spinner"></div>
-    <div style="font-size:13px;color:var(--muted)">데이터 불러오는 중...</div>
+    </header>
+    <main class="view" id="view">
+      <div class="loading" id="loading">
+        <div style="font-weight:700;color:var(--ink)">Google Sheets에서 데이터를 불러오고 있습니다</div>
+        <div class="bars" id="lbars"></div>
+      </div>
+    </main>
+    <div class="foot2">데이터 출처: 네이버 웹툰(comic.naver.com) · 네이버 시리즈(series.naver.com) 공개 지표 | Google Sheets 연동 | 참여 유지율 = 후반 20% 회차 평균 별점 참여 수 ÷ 초반 20% 회차 평균 · 순위구간 = 요일별 순위 백분위 5구간</div>
   </div>
-  <div id="error-msg"></div>
-  <div id="dashboard" style="display:none">
-    <!-- Stats -->
-    <div class="stats-grid fade-in">
-      <div class="stat-card">
-        <div class="stat-label">총 웹툰 수</div>
-        <div class="stat-value" id="s-total">—</div>
-        <div class="stat-sub">고유 작품</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">평균 관심수</div>
-        <div class="stat-value" id="s-avg-interest">—</div>
-        <div class="stat-sub" id="s-median-interest">중앙값 —</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">평균 회차수</div>
-        <div class="stat-value" id="s-avg-ep">—</div>
-        <div class="stat-sub" id="s-median-ep">중앙값 —화</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">최다 관심수</div>
-        <div class="stat-value" id="s-max-interest">—</div>
-        <div class="stat-sub" id="s-max-title">—</div>
-      </div>
-    </div>
-
-    <!-- Charts row 1 -->
-    <div class="charts-row fade-in delay-1">
-      <div class="chart-card">
-        <div class="chart-title">요일별 평균 관심수</div>
-        <div class="chart-wrap" style="height:200px"><canvas id="chart-interest"></canvas></div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-title">요일별 평균 회차수</div>
-        <div class="chart-wrap" style="height:200px"><canvas id="chart-episodes"></canvas></div>
-      </div>
-    </div>
-
-    <!-- Charts row 2 -->
-    <div class="charts-row fade-in delay-2">
-      <div class="chart-card">
-        <div class="chart-title">관심수 구간별 분포</div>
-        <div class="chart-wrap" style="height:220px"><canvas id="chart-dist"></canvas></div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-title">요일별 작품 수</div>
-        <div class="chart-wrap" style="height:220px"><canvas id="chart-count"></canvas></div>
-      </div>
-    </div>
-
-    <!-- Top 10 table -->
-    <div class="chart-card fade-in delay-3" style="margin-bottom:16px">
-      <div class="chart-title">관심수 상위 10 웹툰</div>
-      <table class="top-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>웹툰명</th>
-            <th>요일</th>
-            <th>회차</th>
-            <th>관심수</th>
-            <th class="bar-cell">비율</th>
-          </tr>
-        </thead>
-        <tbody id="top10-body"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <footer>
-    데이터 출처: 네이버 웹툰 &nbsp;|&nbsp; Google Sheets 연동 &nbsp;|&nbsp; Powered by Chart.js
-  </footer>
 </div>
-
+<div class="toast" id="toast"></div>
 <script>
-// ─── 설정: Google Sheets ID만 변경하면 됩니다 ───
-const SHEET_ID = '1q4BEZ7Xa5IJvgwd8atZu5COlUIjN1ddujdcL96WHSDA';
-const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
-// ────────────────────────────────────────────────
+/* ════════════════════════════════════════════════════════════
+   설정 — 시트 ID / 탭 gid 만 바꾸면 됩니다
+   ════════════════════════════════════════════════════════════ */
+const CFG = {
+  SHEET_ID: '1q4BEZ7Xa5IJvgwd8atZu5COlUIjN1ddujdcL96WHSDA',
+  GID: { detail:'207603664', episode:'1827352723', rank:'1941995845', series:'292286969' },
+  // 선택: 회차별 댓글 탭 (없으면 F2·F3 댓글 지표는 '연결 대기' 상태로 표시)
+  COMMENT_SHEET: '회차별댓글',
+  COMMENT_GID: '',             // gid 를 알면 입력 (이름보다 우선)
+  MIN_EPS: 20,                 // 유지율 산출 최소 무료 회차 수
+  EDGE: 0.2,                   // 초반/후반 구간 비율
+  TRIM_NOISE: false,           // 100화 미만 작품 앞뒤 5화 제외
+  WATCH_MAX: 20,
+  DEFAULT_WATCH: ['838569','839353'],   // 해피 페이스 · 한계 찢는 천재마법사
+  PAY_WORDS: ['쿠키','결제','미리보기','다음화','다음 화','유료','질렀','지름','구매','소장','대여','결재'],
+  CAT_WORDS: {
+    '스토리':['스토리','전개','개연성','떡밥','반전','복선','서사','결말','내용','설정','빌드업'],
+    '작화':['작화','그림','채색','퀄리티','배경','작붕','그림체'],
+    '연출':['연출','구도','브금','분위기','엔딩','절단','끊','컷','타이밍','긴장감'],
+    '캐릭터':['캐릭터','주인공','남주','여주','빌런','케미','성격','매력','표정']
+  }
+};
+const DAYS = ['월','화','수','목','금','토','일'];
+const TIERS = ['최상위 10%','상위 10~30%','중위 30~70%','하위 70~90%','최하위 10%'];
+const TIER_SHORT = ['최상위','상위','중위','하위','최하위'];
+const tierOf = p => p<=0.1?0 : p<=0.3?1 : p<=0.7?2 : p<=0.9?3 : 4;
 
-// 컬럼 매핑: 구글시트 헤더명
-const COL = {
-  date: '수집 일자',
-  id: '웹툰 ID',
-  day: '연재 요일',
-  rank: '번호',
-  title: '웹툰 명',
-  author: '작가',
-  summary: '요약내용',
-  tags: '해시태그',
-  interest: '관심수',
-  episodes: '회차',
+/* ── utils ── */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toNum = s => { if (s==null) return NaN; s=String(s).replace(/[,\s]/g,''); if (s==='') return NaN; const m=s.match(/-?\d+(\.\d+)?/); return m? +m[0] : NaN; };
+const mean = a => a.length ? a.reduce((s,v)=>s+v,0)/a.length : NaN;
+const median = a => { if(!a.length) return NaN; const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2? s[m] : (s[m-1]+s[m])/2; };
+const pct = (v,d=1) => isFinite(v) ? (v*100).toFixed(d)+'%' : '—';
+const pp = (v,d=1) => isFinite(v) ? (v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(d)+'%p' : '—';
+const fmt = v => isFinite(v) ? Math.round(v).toLocaleString('ko-KR') : '—';
+const fmtK = v => !isFinite(v)?'—' : v>=1e8? (v/1e8).toFixed(1)+'억' : v>=1e4? (v/1e4).toFixed(v>=1e5?0:1)+'만' : Math.round(v).toLocaleString('ko-KR');
+const corr = (x,y) => { const n=x.length; if(n<3) return NaN; const mx=mean(x), my=mean(y); let a=0,b=0,c=0; for(let i=0;i<n;i++){a+=(x[i]-mx)*(y[i]-my); b+=(x[i]-mx)**2; c+=(y[i]-my)**2;} return a/Math.sqrt(b*c); };
+const normTitle = t => String(t||'').replace(/\[[^\]]*\]|\([^)]*\)/g,'').replace(/\s+/g,'').toLowerCase();
+const cleanRankTitle = t => String(t||'').split('\n').pop().trim();
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem('wts:'+k); return v==null? d : JSON.parse(v);}catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('wts:'+k, JSON.stringify(v)); }catch(e){} }
+};
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+function parseCSV(text){
+  const rows=[]; let row=[], f='', q=false;
+  for (let i=0;i<text.length;i++){
+    const c=text[i];
+    if (q){ if (c==='"'){ if (text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if (c==='"') q=true;
+    else if (c===','){ row.push(f); f=''; }
+    else if (c==='\n'){ row.push(f); rows.push(row); row=[]; f=''; }
+    else if (c!=='\r') f+=c;
+  }
+  if (f!=='' || row.length){ row.push(f); rows.push(row); }
+  if (!rows.length) return [];
+  const h = rows[0].map(s=>s.trim());
+  return rows.slice(1).filter(r=>r.some(x=>x!=='')).map(r=>{ const o={}; h.forEach((k,i)=>{ if(k) o[k]=(r[i]??'').trim(); }); return o; });
+}
+const pick = (o, names) => { for (const n of names) if (o[n]!=null && o[n]!=='') return o[n]; return ''; };
+
+/* ── fetch ── */
+const exportURL = gid => `https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/export?format=csv&gid=${gid}`;
+const gvizURL = (o) => `https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?tqx=out:csv` + (o.gid?`&gid=${o.gid}`:'') + (o.sheet?`&sheet=${encodeURIComponent(o.sheet)}`:'') + (o.tq?`&tq=${encodeURIComponent(o.tq)}`:'');
+async function getText(url, onProgress){
+  const r = await fetch(url, {cache:'no-store'});
+  if (!r.ok) throw new Error('HTTP '+r.status);
+  if (!r.body || !onProgress) return await r.text();
+  const reader=r.body.getReader(), chunks=[]; let got=0;
+  for(;;){ const {done,value}=await reader.read(); if(done) break; chunks.push(value); got+=value.length; onProgress(got); }
+  const all=new Uint8Array(got); let o=0; for(const c of chunks){ all.set(c,o); o+=c.length; }
+  return new TextDecoder('utf-8').decode(all);
+}
+
+/* ════════════════════════════════════════════════════════════
+   데이터 모델
+   ════════════════════════════════════════════════════════════ */
+const S = {
+  works: new Map(), list: [], rankDates: [], rank: {}, rankMax: {},
+  series: null, comments: null, commentState: 'idle',
+  rankDate: null, m: new Map(), bench: null, collected: '',
+  watch: store.get('watch', CFG.DEFAULT_WATCH),
+  actions: store.get('actions', []),
+  cfg: Object.assign({min:CFG.MIN_EPS, trim:CFG.TRIM_NOISE}, store.get('cfg', {}))
 };
 
-const DAY_ORDER = ['월','화','수','목','금','토','일'];
-
-function parseCSV(text) {
-  const lines = text.trim().split('\n');
-  const headers = parseCSVRow(lines[0]);
-  return lines.slice(1).map(line => {
-    const vals = parseCSVRow(line);
-    const obj = {};
-    headers.forEach((h, i) => { obj[h.trim()] = (vals[i] || '').trim(); });
-    return obj;
-  }).filter(r => r[COL.title]);
-}
-
-function parseCSVRow(line) {
-  const result = [];
-  let cur = '', inQ = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (c === '"') {
-      if (inQ && line[i+1] === '"') { cur += '"'; i++; }
-      else inQ = !inQ;
-    } else if (c === ',' && !inQ) {
-      result.push(cur); cur = '';
-    } else cur += c;
-  }
-  result.push(cur);
-  return result;
-}
-
-function toNum(str) {
-  if (!str) return 0;
-  return parseFloat(str.replace(/,/g, '').replace(/[^0-9.]/g, '')) || 0;
-}
-
-function median(arr) {
-  const s = [...arr].sort((a,b) => a-b);
-  const m = Math.floor(s.length/2);
-  return s.length % 2 ? s[m] : (s[m-1]+s[m])/2;
-}
-
-function fmtNum(n) {
-  if (n >= 10000) return Math.round(n/1000)/10 + '만';
-  return Math.round(n).toLocaleString();
-}
-
-function buildCharts(rows) {
-  // parse
-  rows.forEach(r => {
-    r._interest = toNum(r[COL.interest]);
-    r._episodes = toNum(r[COL.episodes]);
-  });
-
-  // unique by titleId
-  const seen = new Set();
-  const unique = rows.filter(r => {
-    const id = r[COL.id];
-    if (seen.has(id)) return false;
-    seen.add(id); return true;
-  });
-
-  const interests = unique.map(r => r._interest).filter(v => v > 0);
-  const episodes = unique.map(r => r._episodes).filter(v => v > 0);
-
-  // summary stats
-  document.getElementById('s-total').textContent = unique.length.toLocaleString();
-  document.getElementById('s-avg-interest').textContent = fmtNum(interests.reduce((a,b)=>a+b,0)/interests.length);
-  document.getElementById('s-median-interest').textContent = '중앙값 ' + fmtNum(median(interests));
-  document.getElementById('s-avg-ep').textContent = Math.round(episodes.reduce((a,b)=>a+b,0)/episodes.length) + '화';
-  document.getElementById('s-median-ep').textContent = '중앙값 ' + Math.round(median(episodes)) + '화';
-  const maxRow = [...unique].sort((a,b) => b._interest - a._interest)[0];
-  document.getElementById('s-max-interest').textContent = fmtNum(maxRow._interest);
-  document.getElementById('s-max-title').textContent = maxRow[COL.title];
-  document.getElementById('collect-date').textContent = rows[0]?.[COL.date] || '—';
-
-  // by day
-  const byDay = {};
-  DAY_ORDER.forEach(d => byDay[d] = { interest: [], episodes: [], count: 0 });
-  unique.forEach(r => {
-    const d = r[COL.day];
-    if (byDay[d]) {
-      if (r._interest > 0) byDay[d].interest.push(r._interest);
-      if (r._episodes > 0) byDay[d].episodes.push(r._episodes);
-      byDay[d].count++;
+function buildDetail(rows){
+  for (const r of rows){
+    const id = r['웹툰 ID']; if (!id) continue;
+    let w = S.works.get(id);
+    if (!w){
+      w = { id, title:r['웹툰 명'], author:r['작가'], summary:r['요약내용'],
+            tags:[...new Set((r['해시태그']||'').split(/\s+/).filter(x=>x.startsWith('#')).map(x=>x.slice(1)))],
+            interest:toNum(r['관심수']), totalEp:toNum(r['회차']), days:[], listNo:{}, eps:[] };
+      S.works.set(id, w);
     }
-  });
-  const avgInterest = DAY_ORDER.map(d => byDay[d].interest.length ? Math.round(byDay[d].interest.reduce((a,b)=>a+b,0)/byDay[d].interest.length) : 0);
-  const avgEpisodes = DAY_ORDER.map(d => byDay[d].episodes.length ? Math.round(byDay[d].episodes.reduce((a,b)=>a+b,0)/byDay[d].episodes.length*10)/10 : 0);
-  const dayCounts = DAY_ORDER.map(d => byDay[d].count);
+    if (r['연재 요일'] && !w.days.includes(r['연재 요일'])) w.days.push(r['연재 요일']);
+    w.listNo[r['연재 요일']] = toNum(r['번호']);
+    if (r['수집 일자']) S.collected = r['수집 일자'];
+  }
+}
+function buildEpisodes(rows){
+  for (const r of rows){
+    const w = S.works.get(r['웹툰 ID']); if (!w) continue;
+    const sp = toNum(r['별점 참여 수']);
+    w.eps.push({ n:toNum(r['회차 번호']), interest:toNum(r['관심수']), like:toNum(r['좋아요 수']),
+                 star:toNum(r['별점']), sp, cm:toNum(r['댓글']), free: isFinite(sp), at:r['수집시간'] });
+  }
+  for (const w of S.works.values()){
+    w.eps.sort((a,b)=>a.n-b.n);
+    w.free = w.eps.filter(e=>e.free);
+    w.preview = w.eps.length - w.free.length;   // 지표가 비어 있는 최신 회차 = 유료 미리보기 회차
+    if (!isFinite(w.interest) && w.free.length) w.interest = w.free[w.free.length-1].interest;
+  }
+}
+function buildRank(rows){
+  const dates = new Set();
+  for (const r of rows){
+    const d=r['수집 일자'], day=r['요일'], rank=toNum(r['순위']); if(!d||!day||!isFinite(rank)) continue;
+    dates.add(d);
+    const t = normTitle(cleanRankTitle(r['웹툰명']));
+    (S.rank[d] ||= {})[t+'|'+day] = rank;
+    (S.rankMax[d] ||= {}); S.rankMax[d][day] = Math.max(S.rankMax[d][day]||0, rank);
+  }
+  S.rankDates = [...dates].sort();
+}
+function buildSeries(rows){
+  const idx = {};
+  for (const r of rows){
+    const t = r.title || r['웹툰 명']; if(!t || /단행본/.test(t)) continue;
+    const k = normTitle(t), dl = toNum(r.download_count ?? r['다운로드 수']);
+    const o = { title:t, rating:toNum(r.rating ?? r['평점']), genre:r.genre || r['장르'] || '', dl,
+                cm:toNum(r.comment_count ?? r['댓글 수']), ep:toNum(r.episode_count ?? r['회차 수']) };
+    if (!idx[k] || (o.dl||0) > (idx[k].dl||0)) idx[k] = o;
+  }
+  S.series = idx;
+  for (const w of S.works.values()) w.series = idx[normTitle(w.title)] || null;
+}
 
-  const chartDefaults = {
-    responsive: true, maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
+/* ── 지표 산출 ── */
+function seriesFor(w, key){
+  let a = w.free.filter(e=>isFinite(e[key]));
+  if (S.cfg.trim && a.length < 100 && a.length > 20) a = a.slice(5, -5);
+  return a;
+}
+function retention(w, key){
+  const a = seriesFor(w, key);
+  if (a.length < Math.max(5, S.cfg.min)) return { v:NaN, n:a.length };
+  const k = Math.max(1, Math.floor(a.length*CFG.EDGE));
+  const f = mean(a.slice(0,k).map(e=>e[key])), l = mean(a.slice(-k).map(e=>e[key]));
+  return { v: f>0 ? l/f : NaN, f, l, k, n:a.length, from:a[0].n, to:a[a.length-1].n, fEnd:a[k-1].n, lStart:a[a.length-k].n };
+}
+function rankInfo(w, date){
+  const map = S.rank[date] || {}, mx = S.rankMax[date] || {};
+  let best=null;
+  for (const d of w.days){
+    const r = map[normTitle(w.title)+'|'+d];
+    if (r){ const p = r/(mx[d]||r); if (!best || p<best.p) best={ day:d, rank:r, p, n:mx[d] }; }
+  }
+  return best;
+}
+function computeAll(){
+  const date = S.rankDate;
+  S.m = new Map();
+  for (const w of S.works.values()){
+    const R = retention(w,'sp'), RC = retention(w,'cm'), RS = retention(w,'star'), RL = retention(w,'like');
+    const ri = rankInfo(w, date);
+    const recent = w.free.slice(-Math.max(1, Math.floor(w.free.length*CFG.EDGE)));
+    const engage = mean(w.free.filter(e=>e.sp>0).map(e=>e.cm/e.sp));
+    const react = isFinite(w.interest)&&w.interest>0 ? (mean(recent.map(e=>e.sp))+mean(recent.map(e=>e.cm)))/w.interest : NaN;
+    S.m.set(w.id, { R, RC, RS, RL, ri, tier: ri? tierOf(ri.p) : null, engage, react,
+      dlPerEp: w.series && isFinite(w.series.dl) && w.series.ep ? w.series.dl / toNum(w.series.ep) : NaN });
+  }
+  // 벤치마크: 순위구간 · 요일×순위구간
+  const tier = TIERS.map(()=>({ R:[], RC:[], RS:[], ids:[] })), dayTier = {};
+  for (const [id, m] of S.m){
+    if (m.tier==null || !isFinite(m.R.v)) continue;
+    const t = tier[m.tier]; t.R.push(m.R.v); t.ids.push(id);
+    if (isFinite(m.RC.v)) t.RC.push(m.RC.v);
+    if (isFinite(m.RS.v)) t.RS.push(m.RS.v);
+    const k = m.ri.day+'|'+m.tier; (dayTier[k] ||= []).push(m.R.v);
+  }
+  S.bench = { tier: tier.map(t=>({ n:t.R.length, mean:mean(t.R), med:median(t.R), cMean:mean(t.RC), sMean:mean(t.RS), vals:t.R, ids:t.ids })), dayTier, total: tier.reduce((s,t)=>s+t.R.length,0) };
+  for (const [id, m] of S.m){
+    if (m.tier==null || !isFinite(m.R.v)) { m.bench=null; continue; }
+    const dt = dayTier[m.ri.day+'|'+m.tier] || [];
+    const useDay = dt.length >= 5;
+    const vals = useDay ? dt : S.bench.tier[m.tier].vals;
+    const med = median(vals);
+    m.bench = { med, mean:mean(vals), n:vals.length, scope: useDay ? `${m.ri.day}요일 · ${TIER_SHORT[m.tier]}` : `${TIER_SHORT[m.tier]} 전체 요일`, vals };
+    m.gap = m.R.v - med;
+    m.pctl = vals.filter(v=>v<m.R.v).length / vals.length;   // 구간 내 백분위 (높을수록 좋음)
+  }
+  for (const w of S.works.values()) { const m=S.m.get(w.id); m.flags = episodeFlags(w); m.alerts = buildAlerts(w, m); }
+}
+
+/* ── F4: 급변 회차 자동 선별 (R4 규칙 · 직전 5화 중앙값 기준) ── */
+const SURGE_X = 1.8, DROP_X = 0.15;
+function episodeFlags(w){
+  const a = w.free; if (a.length < 8) return [];
+  const out = [];
+  const add = (e, code, label, score) => { let f = out.find(x=>x.n===e.n); if(!f){ f={n:e.n, e, items:[]}; out.push(f);} f.items.push({code,label,score}); };
+  for (let i=5;i<a.length;i++){                          // 런칭 1~5화 노이즈 제외
+    const e=a[i], prev=a.slice(i-5,i);
+    const bc = median(prev.map(x=>x.cm)); if (bc>0 && e.cm >= bc*SURGE_X) add(e,'SURGE',`댓글 급증 ×${(e.cm/bc).toFixed(1)}`, e.cm/bc);
+    const be = median(prev.filter(x=>x.sp>0).map(x=>x.cm/x.sp)), en = e.sp>0 ? e.cm/e.sp : NaN;
+    if (be>0 && en >= be*SURGE_X) add(e,'ENGAGE',`댓글참여도 급등 ${pct(en)}`, en/be);
+  }
+  // 5화 단위 블록: 별점 참여·댓글 동시 감소 → 이탈 경보 구간
+  const blocks=[]; for (let i=0;i<a.length;i+=5) blocks.push(a.slice(i,i+5));
+  for (let i=2;i<blocks.length;i++){            // 1~5화 → 6~10화 하락은 런칭 효과라 제외
+    const p=blocks[i-1], c=blocks[i]; if (c.length<3) continue;
+    const ds = mean(c.map(e=>e.sp))/mean(p.map(e=>e.sp)) - 1, dc = mean(c.map(e=>e.cm))/mean(p.map(e=>e.cm)) - 1;
+    if (ds < -DROP_X && dc < -DROP_X) add(c[0],'SYNC_DROP',`${c[0].n}~${c[c.length-1].n}화 참여·댓글 동시 ↓ (${(ds*100).toFixed(0)}% · ${(dc*100).toFixed(0)}%)`, -(ds+dc));
+  }
+  return out.sort((x,y)=>x.n-y.n);
+}
+
+/* ── F1: 경보 판정 ── */
+function buildAlerts(w, m){
+  const out=[];
+  if (!m.bench) return out;
+  const lastDrop = (m.flags||[]).filter(f=>f.items.some(i=>i.code==='SYNC_DROP')).pop();
+  const lastBlockStart = w.free[Math.floor((w.free.length-1)/5)*5]?.n;      // 가장 최근 5화 블록
+  const recentDrop = lastDrop && lastDrop.n >= lastBlockStart - 5 && lastDrop.n >= (w.free[w.free.length-1]?.n||0) - 9;
+  if (m.gap < 0){
+    const high = m.gap <= -0.10 || recentDrop;
+    out.push({ key:`${w.id}:RET`, rule:'RET', level: high?'고위험':'주의', n: w.free[w.free.length-1]?.n,
+      msg:`참여 유지율 ${pct(m.R.v)} < ${m.bench.scope} 중앙값 ${pct(m.bench.med)} (${pp(m.gap)})` + (recentDrop?' · 최근 구간 동시 하락':'') });
+  }
+  if (recentDrop && m.gap >= 0)
+    out.push({ key:`${w.id}:SYNC`, rule:'SYNC_DROP', level:'주의', n:lastDrop.n, msg: lastDrop.items.find(i=>i.code==='SYNC_DROP').label });
+  const pre = commentMetrics(w.id);
+  if (pre && pre.eps.length>=4){
+    const last = pre.eps.slice(-3), prev = pre.eps.slice(-8,-3);
+    const lp = mean(last.map(e=>e.pre)), pv = mean(prev.map(e=>e.pre));
+    if (isFinite(lp)&&isFinite(pv)&&lp < pv*0.8)
+      out.push({ key:`${w.id}:PRE`, rule:'PRE_DROP', level:'고위험', n:last[last.length-1].n, msg:`사전호응률 하락 ${pv.toFixed(2)} → ${lp.toFixed(2)} (유료 팬덤 약화)` });
+  }
+  for (const a of out){
+    const acts = S.actions.filter(x=>x.alertKey===a.key);
+    a.status = acts.length ? '조치완료' : '신규';
+  }
+  return out;
+}
+
+/* ════════════════════════════════════════════════════════════
+   선택: 회차별 댓글 탭 (F2·F3 댓글 지표)
+   컬럼: 웹툰 ID | 회차 번호 | 작성자 | 작성시각 | 내용 | 찬성 | 반대 | 대댓글 | 베스트 | 무료공개시각
+   (영문 별칭 title_id, episode_no, author_hash, written_at, content, like_count, dislike_count, reply_count, is_best, free_open_at 도 인식)
+   ════════════════════════════════════════════════════════════ */
+const CC = { id:['웹툰 ID','웹툰ID','title_id'], ep:['회차 번호','회차','episode_no'], au:['작성자','닉네임','author','author_hash'],
+  at:['작성시각','작성 시각','written_at'], tx:['내용','댓글','content'], lk:['찬성','좋아요','like_count','like'],
+  dk:['반대','싫어요','dislike_count','dislike'], rp:['대댓글','reply_count'], best:['베스트','is_best'], open:['무료공개시각','무료 공개 시각','free_open_at'] };
+const parseTime = s => { if(!s) return NaN; s=String(s).trim().replace(/\.\s*/g,'-').replace(/-$/,'');
+  let m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})[ T]*(오전|오후)?\s*(\d{1,2})?:?(\d{2})?:?(\d{2})?/);
+  if(!m) return Date.parse(s);
+  let h=+(m[5]||0); if(m[4]==='오후'&&h<12) h+=12; if(m[4]==='오전'&&h===12) h=0;
+  return new Date(+m[1], +m[2]-1, +m[3], h, +(m[6]||0), +(m[7]||0)).getTime(); };
+function buildComments(rows){
+  if (!rows.length || !CC.at.some(k=>k in rows[0]) || !CC.id.some(k=>k in rows[0])) return false;
+  const by = {};
+  for (const r of rows){
+    const id = pick(r,CC.id); if(!id) continue;
+    const c = { ep:toNum(pick(r,CC.ep)), au:pick(r,CC.au), at:parseTime(pick(r,CC.at)), tx:pick(r,CC.tx),
+      lk:toNum(pick(r,CC.lk))||0, dk:toNum(pick(r,CC.dk))||0, rp:toNum(pick(r,CC.rp))||0,
+      best:/^(y|yes|true|1|o|베스트)$/i.test(pick(r,CC.best)), open:parseTime(pick(r,CC.open)) };
+    if (!isFinite(c.ep)||!isFinite(c.at)) continue;
+    c.pay = CFG.PAY_WORDS.some(k=>c.tx.includes(k));
+    (by[id] ||= []).push(c);
+  }
+  S.comments = by; S._cm = {};
+  return true;
+}
+function commentMetrics(id){
+  if (!S.comments || !S.comments[id]) return null;
+  if (S._cm[id]) return S._cm[id];
+  const cs = S.comments[id], H=3600e3, byEp = {};
+  for (const c of cs) (byEp[c.ep] ||= []).push(c);
+  const epNos = Object.keys(byEp).map(Number).sort((a,b)=>a-b);
+  const seen = new Set(); let prevSet = new Set();
+  const eps = []; const authorEps = {};
+  for (const n of epNos){
+    const list = byEp[n]; const open = list.find(c=>isFinite(c.open))?.open;
+    const set = new Set(list.map(c=>c.au));
+    let nw=0, rt=0; for (const a of set){ if(!seen.has(a)) nw++; else if(!prevSet.has(a)) rt++; (authorEps[a] ||= new Set()).add(n); }
+    const churn = prevSet.size ? [...prevSet].filter(a=>!set.has(a)).length / prevSet.size : NaN;
+    let pre=0, h3=0, h24=0, h72=0, pay=0, payPrev=0;
+    for (const c of list){
+      if (!isFinite(open)) continue;
+      const dt = c.at - open;
+      if (dt < 0){ pre++; c.preview=true; }
+      else if (dt < 72*H){ h72++; if (dt<3*H) h3++; if (dt<24*H) h24++; if (c.pay) pay++; }
+    }
+    eps.push({ n, open, total:list.length, preN:pre, h3, h24, h72, pre: h72? pre/h72 : NaN, early: h72? h3/h72 : NaN,
+      dep: h72? (pre-h3)/h72 : NaN, payRate: h72? pay/h72 : NaN, newA:nw, retA:rt, churn, authors:set.size, list });
+    for (const a of set) seen.add(a);
+    prevSet = set;
+  }
+  const lk = cs.reduce((s,c)=>s+c.lk,0), dk = cs.reduce((s,c)=>s+c.dk,0);
+  const heavyMin = epNos.length*0.5;
+  const heavy = Object.entries(authorEps).filter(([a,s])=>s.size>heavyMin).map(([a,s])=>{
+    const mine = cs.filter(c=>c.au===a); return { a, eps:s.size, paid: mine.filter(c=>c.preview).length };
+  }).sort((x,y)=>y.eps-x.eps);
+  const paidTotal = cs.filter(c=>c.preview).length;
+  const valid = eps.filter(e=>isFinite(e.pre));
+  const res = { eps, likeRatio: dk? lk/dk : NaN,
+    payRate: mean(valid.map(e=>e.payRate)), newA: mean(eps.slice(1).map(e=>e.newA)), retA: mean(eps.slice(1).map(e=>e.retA)),
+    churn: mean(eps.filter(e=>isFinite(e.churn)).map(e=>e.churn)), heavy, heavyPaidShare: paidTotal? heavy.reduce((s,h)=>s+h.paid,0)/paidTotal : NaN,
+    corrFreePaid: corr(valid.map(e=>e.h72), valid.map(e=>e.preN)), total: cs.length };
+  S._cm[id] = res; return res;
+}
+async function sha(s){ if (/^[0-9a-f]{64}$/i.test(s)) return s.toLowerCase();
+  try{ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }catch(e){ return '????'; } }
+
+/* ── 조치 이력 ── */
+function addAction(a){ S.actions.unshift(a); store.set('actions', S.actions); }
+function removeAction(id){ S.actions = S.actions.filter(a=>a.id!==id); store.set('actions', S.actions); }
+function setWatch(list){ S.watch = list.slice(0, CFG.WATCH_MAX); store.set('watch', S.watch); }
+
+/* ── Chart 공통 ── */
+const CH = {};
+function chart(id, cfg){
+  if (CH[id]) { CH[id].destroy(); delete CH[id]; }
+  const el = document.getElementById(id); if (!el) return null;
+  const ink2 = css('--ink-2'), line = css('--line-2');
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = ink2;
+  cfg.options = Object.assign({ responsive:true, maintainAspectRatio:false, animation:{duration:300},
+    interaction:{ mode:'index', intersect:false } }, cfg.options||{});
+  const sc = cfg.options.scales || {};
+  for (const k in sc){ sc[k].grid = Object.assign({ color: line, drawTicks:false }, sc[k].grid||{}); sc[k].border = { display:false }; sc[k].ticks = Object.assign({ padding:6 }, sc[k].ticks||{}); }
+  cfg.options.plugins = Object.assign({ legend:{ display:false }, tooltip:{ backgroundColor: css('--ink'), titleColor: css('--panel'), bodyColor: css('--panel'), padding:10, cornerRadius:6, boxPadding:4 } }, cfg.options.plugins||{});
+  CH[id] = new Chart(el, cfg); return CH[id];
+}
+// 초반/후반 20% 음영 플러그인
+const shadePlugin = { id:'shade', beforeDatasetsDraw(c, args, o){
+  if (!o || !o.ranges) return; const {ctx, chartArea:a, scales:{x}} = c;
+  for (const r of o.ranges){
+    const x0 = x.getPixelForValue(r.from) - (x.width/(x.max-x.min+1))/2, x1 = x.getPixelForValue(r.to) + (x.width/(x.max-x.min+1))/2;
+    ctx.save(); ctx.fillStyle = r.color; ctx.fillRect(Math.max(a.left,x0), a.top, Math.min(a.right,x1)-Math.max(a.left,x0), a.bottom-a.top);
+    if (r.label){ ctx.fillStyle = css('--ink-3'); ctx.font = '600 10px '+Chart.defaults.font.family; ctx.fillText(r.label, Math.max(a.left,x0)+6, a.top+12); }
+    ctx.restore();
+  } } };
+Chart.register(shadePlugin);
+</script>
+<script>
+/* ════════════════════════════════════════════════════════════
+   공통 UI 조각
+   ════════════════════════════════════════════════════════════ */
+const W = id => S.works.get(String(id));
+const M = id => S.m.get(String(id));
+const LVL = { '고위험':'bad', '주의':'warn', '조치완료':'good', '신규':'info' };
+function rankLabel(m){ return m.ri ? `${m.ri.day}요 ${m.ri.rank}위` : '순위 미수집'; }
+function tierPill(m){ return m.tier==null ? '<span class="pill mute">구간 없음</span>' : `<span class="pill info">${TIER_SHORT[m.tier]} ${['10%','10~30%','30~70%','70~90%','10%'][m.tier]}</span>`; }
+function gapPill(m){ if (!m.bench) return '<span class="pill mute">비교 불가</span>'; const g=m.gap; return `<span class="pill ${g<-0.1?'bad':g<0?'warn':'good'}">${pp(g)}</span>`; }
+function alertPills(m){ if (!m.alerts.length) return '<span class="pill good">정상</span>'; return m.alerts.map(a=>`<span class="pill ${a.status==='조치완료'?'good':LVL[a.level]}">${a.status==='조치완료'?'조치완료':a.level}</span>`).join(' '); }
+function curId(){ return S.cur && W(S.cur) ? S.cur : (S.watch.find(id=>W(id)) || S.list[0]?.id); }
+function setCur(id){ if (W(id)){ S.cur = String(id); store.set('cur', S.cur); } }
+function workSwitcher(route, id){
+  const opts = [...new Set([id, ...S.watch])].filter(x=>W(x)).map(x=>`<option value="${x}" ${x==id?'selected':''}>${esc(W(x).title)}</option>`).join('');
+  return `<label class="field noprint" style="min-width:200px">작품 선택 (담당·관심)<select onchange="location.hash='#/${route}/'+this.value">${opts}</select></label>`;
+}
+function watchBtn(id){ const on = S.watch.includes(String(id));
+  return `<button class="btn sm noprint" onclick="toggleWatch('${id}')">${on?'★ 관심 작품 해제':'☆ 관심 작품 추가'}</button>`; }
+function toggleWatch(id){ id=String(id); const on=S.watch.includes(id);
+  if (!on && S.watch.length>=CFG.WATCH_MAX) return toast(`관심 작품은 최대 ${CFG.WATCH_MAX}편까지 등록할 수 있습니다`);
+  setWatch(on ? S.watch.filter(x=>x!==id) : [...S.watch, id]); toast(on?'관심 작품에서 해제했습니다':'관심 작품에 추가했습니다'); route(); }
+function emptyComments(){
+  return `<div class="empty"><b>댓글 데이터 연결 대기</b> — 시트에 <code>${esc(CFG.COMMENT_SHEET)}</code> 탭을 추가하면 자동으로 계산됩니다.
+  <table class="spec"><tr><td><b>웹툰 ID</b></td><td>titleId</td><td><b>회차 번호</b></td><td>episode_no</td></tr>
+  <tr><td><b>작성자</b></td><td>닉네임 또는 SHA-256 해시</td><td><b>작성시각</b></td><td>YYYY-MM-DD HH:mm:ss</td></tr>
+  <tr><td><b>내용</b></td><td>댓글 본문</td><td><b>찬성 · 반대 · 대댓글</b></td><td>숫자</td></tr>
+  <tr><td><b>베스트</b></td><td>Y / N</td><td><b>무료공개시각</b></td><td>회차 무료 공개 시각 (유료 댓글 판정 기준)</td></tr></table></div>`;
+}
+function attachSuggest(input, box, onPick){
+  let items=[], act=-1;
+  const draw = () => { box.innerHTML = items.map((w,i)=>`<div data-i="${i}" class="${i===act?'act':''}"><span>${esc(w.title)} <small>${esc(w.author||'')}</small></span><small>${w.days.join('·')} · ${fmtK(w.interest)}</small></div>`).join(''); box.classList.toggle('show', items.length>0); };
+  input.addEventListener('input', () => {
+    const q = input.value.trim().replace(/^#/,'').toLowerCase(); act=-1;
+    if (!q) { items=[]; return draw(); }
+    const sc = w => { const t=w.title.toLowerCase(); if (t===q) return 0; if (t.startsWith(q)) return 1; if (t.includes(q)) return 2; if ((w.author||'').toLowerCase().includes(q)) return 3; if (w.tags.some(x=>x.toLowerCase().includes(q))) return 4; return 9; };
+    items = S.list.map(w=>[sc(w),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0] || (b[1].interest||0)-(a[1].interest||0)).slice(0,12).map(x=>x[1]); draw(); });
+  input.addEventListener('keydown', e => {
+    if (e.key==='ArrowDown'){ act=Math.min(items.length-1,act+1); draw(); e.preventDefault(); }
+    else if (e.key==='ArrowUp'){ act=Math.max(0,act-1); draw(); e.preventDefault(); }
+    else if (e.key==='Enter' && items.length){ pickI(act<0?0:act); }
+    else if (e.key==='Escape'){ items=[]; draw(); } });
+  const pickI = i => { const w=items[i]; items=[]; draw(); input.value=''; input.blur(); onPick(w); };
+  box.addEventListener('mousedown', e => { const d=e.target.closest('[data-i]'); if(d){ e.preventDefault(); pickI(+d.dataset.i); } });
+  input.addEventListener('blur', () => setTimeout(()=>{ items=[]; draw(); }, 150));
+}
+
+/* ════════════════════════════════════════════════════════════
+   SCR-01 홈
+   ════════════════════════════════════════════════════════════ */
+let homeSort = { k:'gap', d:1 };
+function renderHome(){
+  const ws = S.watch.map(W).filter(Boolean);
+  const ms = ws.map(w=>M(w.id));
+  const alerts = ws.flatMap(w => M(w.id).alerts.map(a=>({...a, w})));
+  const open = alerts.filter(a=>a.status!=='조치완료');
+  const valid = ms.filter(m=>isFinite(m.R.v) && m.bench);
+  const avgR = mean(valid.map(m=>m.R.v)), avgB = mean(valid.map(m=>m.bench.med));
+  alerts.sort((a,b)=> (a.status==='조치완료')-(b.status==='조치완료') || (a.level==='고위험'?0:1)-(b.level==='고위험'?0:1));
+  const rows = ws.map(w=>({w, m:M(w.id)}));
+  const key = { title:x=>x.w.title, rank:x=>x.m.ri? x.m.ri.p : 9, R:x=>isFinite(x.m.R.v)?x.m.R.v:-9, bench:x=>x.m.bench?x.m.bench.med:-9, gap:x=>x.m.bench?x.m.gap:9, alert:x=>-x.m.alerts.filter(a=>a.status!=='조치완료').length };
+  rows.sort((a,b)=>{ const ka=key[homeSort.k](a), kb=key[homeSort.k](b); return (ka>kb?1:ka<kb?-1:0)*homeSort.d; });
+  // 전체 작품 중 벤치 미달 상위
+  const scout = [...S.m.entries()].filter(([id,m])=>m.bench && m.gap<0 && !S.watch.includes(id)).sort((a,b)=>a[1].gap-b[1].gap).slice(0,8);
+  const th = (k,l,r) => `<th class="sort ${r?'r':''}" onclick="homeSort={k:'${k}',d:homeSort.k==='${k}'?-homeSort.d:1};renderHome()">${l}${homeSort.k===k?(homeSort.d>0?' ↑':' ↓'):''}</th>`;
+  $('#view').innerHTML = `
+  <div class="ph"><div><div class="crumb">SCR-01 · HOME</div><h1>담당작 현황 · 경보함</h1>
+    <div class="sub">순위 기준일 ${esc(S.rankDate)} · 동일 요일 · 순위권 벤치마크와 비교한 참여 유지율</div></div></div>
+  <div class="grid g4">
+    <div class="card kpi"><span class="l">담당 · 관심 작품</span><span class="v num">${ws.length}<small>편</small></span><span class="s">최대 ${CFG.WATCH_MAX}편</span></div>
+    <div class="card kpi"><span class="l">미해결 경보</span><span class="v num ${open.length?'down':''}">${open.length}<small>건</small></span><span class="s">고위험 ${open.filter(a=>a.level==='고위험').length} · 주의 ${open.filter(a=>a.level==='주의').length}</span></div>
+    <div class="card kpi"><span class="l">평균 참여 유지율</span><span class="v num">${pct(avgR)}</span><span class="s">동일 순위권 중앙값 평균 ${pct(avgB)} <b class="${avgR>=avgB?'up':'down'}">${pp(avgR-avgB)}</b></span></div>
+    <div class="card kpi"><span class="l">진단 대상 (전체)</span><span class="v num">${S.bench.total}<small>작품</small></span><span class="s">무료 ${S.cfg.min}화 이상 · 순위 수집 작품</span></div>
+  </div>
+  <div class="grid g3 mt">
+    <div class="card"><h3>경보함 <span class="tag">F1</span></h3><div class="desc">클릭하면 해당 작품의 회차 진단(SCR-05)으로 바로 이동합니다</div>
+      ${alerts.length ? alerts.map(a=>`<div class="alert-item" onclick="location.hash='#/episodes/${a.w.id}/${a.n||''}'">
+        <span class="pill ${a.status==='조치완료'?'good':LVL[a.level]}">${a.status==='조치완료'?'해결':a.level}</span>
+        <div class="bd"><div class="ti">${esc(a.w.title)}</div><div class="ds">${esc(a.msg)}</div></div></div>`).join('')
+        : '<div class="empty">담당 · 관심 작품에 경보가 없습니다.</div>'}
+    </div>
+    <div class="card span2"><div class="row"><div><h3>담당작 목록</h3><div class="desc">벤치 미달은 빨간색 · 열 제목을 누르면 정렬</div></div><div class="sp"></div>
+      <div class="search" style="max-width:260px;min-width:180px"><span class="ic">＋</span><input id="addq" placeholder="관심 작품 추가"><div class="sugg" id="addsugg"></div></div></div>
+      <div class="tw"><table class="t"><thead><tr>${th('title','작품')}${th('rank','요일 · 순위')}<th>순위구간</th>${th('R','유지율',1)}${th('bench','벤치 중앙값',1)}${th('gap','벤치 대비',1)}${th('alert','경보')}<th></th></tr></thead><tbody>
+      ${rows.map(({w,m})=>`<tr class="click" onclick="location.hash='#/work/${w.id}'"><td><b>${esc(w.title)}</b><br><small class="muted">${esc(w.author)}</small></td>
+        <td class="num">${rankLabel(m)}</td><td>${tierPill(m)}</td>
+        <td class="r num"><b class="${m.bench&&m.gap<0?'down':''}">${pct(m.R.v)}</b>${isFinite(m.R.v)?'':`<br><small class="muted">무료 ${m.R.n}화</small>`}</td>
+        <td class="r num muted">${m.bench?pct(m.bench.med):'—'}</td><td class="r">${gapPill(m)}</td><td>${alertPills(m)}</td>
+        <td><button class="btn ghost sm" title="목록에서 제거" onclick="event.stopPropagation();toggleWatch('${w.id}')">✕</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted">관심 작품을 추가하세요</td></tr>'}
+      </tbody></table></div></div>
+  </div>
+  <div class="card mt"><h3>벤치 미달 작품 탐색 <span class="tag">전체 ${S.bench.total}작품</span></h3><div class="desc">관심 목록 밖에서 동일 순위권 중앙값보다 유지율이 가장 낮은 작품 — 경쟁작 · 신규 계약 검토용</div>
+    <div class="sim">${scout.map(([id,m])=>`<div class="s" onclick="location.hash='#/work/${id}'"><b title="${esc(W(id).title)}">${esc(W(id).title)}</b><small>${rankLabel(m)} · ${TIER_SHORT[m.tier]}</small><div class="v down num">${pct(m.R.v)}</div><small>벤치 ${pct(m.bench.med)} · ${pp(m.gap)}</small></div>`).join('')}</div></div>`;
+  attachSuggest($('#addq'), $('#addsugg'), w => toggleWatch(w.id));
+}
+
+/* ════════════════════════════════════════════════════════════
+   SCR-02 작품 진단 (F1)
+   ════════════════════════════════════════════════════════════ */
+let workMetric = 'sp';
+const METRICS = { sp:['별점 참여 수','sp'], cm:['댓글 수','cm'], like:['좋아요 수','like'], eng:['댓글참여도','eng'] };
+function similarOf(w, n=5){
+  const m0 = M(w.id); const tags = new Set(w.tags); const g = w.series?.genre;
+  const cand = [];
+  for (const o of S.list){
+    if (o.id===w.id) continue; const m=M(o.id); if (!isFinite(m.R.v)) continue;
+    const inter = o.tags.filter(t=>tags.has(t)).length, uni = new Set([...o.tags, ...w.tags]).size || 1;
+    const sc = inter/uni + (g && o.series?.genre===g ? 0.15 : 0);
+    const epOk = Math.abs(o.free.length - w.free.length) <= w.free.length*0.3;
+    const timeOk = Math.abs(+o.id - +w.id) <= 30000;               // 웹툰 ID 근접 = 연재 시작 시기 근접
+    cand.push({ o, m, sc: sc + (epOk?0.2:0) + (timeOk?0.1:0), epOk, timeOk });
+  }
+  return cand.sort((a,b)=>b.sc-a.sc).slice(0,n);
+}
+function renderWork(id){
+  id = id || curId(); const w = W(id); if (!w) return renderNotFound();
+  setCur(id); const m = M(id); document.title = `${w.title} · WEBTOON STATION`;
+  const sims = similarOf(w);
+  const tierIds = m.tier!=null ? S.bench.tier[m.tier].ids : [];
+  const tm = k => mean(tierIds.map(x=>M(x)[k]).filter(v=>isFinite(v)));
+  const tmR = k => mean(tierIds.map(x=>M(x)[k].v).filter(v=>isFinite(v)));
+  const maxV = Math.max(1, ...(m.bench?.vals||[1]));
+  const X = v => Math.min(100, Math.max(0, v/maxV*100));
+  const jit = i => 12 + ((i*37)%32);
+  $('#view').innerHTML = `
+  <div class="ph"><div><div class="crumb">SCR-02 · F1 벤치마크 진단</div><h1>작품 진단</h1></div>${workSwitcher('work', id)}</div>
+  <div class="card"><div class="whead"><div><h2>${esc(w.title)}</h2><div class="muted">${esc(w.author)}${w.series?.genre?` · 시리즈 장르 ${esc(w.series.genre)}`:''}</div>
+    <div class="chips"><span class="chip">${rankLabel(m)}${m.ri?` / ${m.ri.n}작품`:''}</span>${m.tier!=null?`<span class="chip">${TIERS[m.tier]}</span>`:''}
+      <span class="chip">무료 ${w.free.length}화 · 미리보기 ${w.preview}화</span><span class="chip">관심 ${fmt(w.interest)}</span>
+      ${w.tags.slice(0,6).map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div></div>
+    <div class="row">${watchBtn(id)}<a class="btn sm noprint" href="#/episodes/${id}">회차 진단 →</a></div></div></div>
+  <div class="grid g3 mt">
+    <div class="card"><h3>참여 유지율 <span class="tag">KPI Y</span></h3><div class="desc">후반 20% ÷ 초반 20% 회차 평균 별점 참여 수</div>
+      ${isFinite(m.R.v) ? `<div class="kpi"><span class="v num" style="font-size:40px">${pct(m.R.v)}</span>
+        <span class="s">${m.R.from}~${m.R.fEnd}화 평균 ${fmt(m.R.f)} → ${m.R.lStart}~${m.R.to}화 평균 ${fmt(m.R.l)}</span></div>
+        ${m.bench ? `<div class="row mt" style="gap:6px">${gapPill(m)}<span class="muted" style="font-size:12px">${esc(m.bench.scope)} 중앙값 ${pct(m.bench.med)} · 구간 내 상위 ${Math.max(1,Math.round((1-m.pctl)*100))}%</span></div>
+        <div class="strip">${m.bench.vals.map((v,i)=>`<i style="left:${X(v)}%;top:${jit(i)}px"></i>`).join('')}<i class="me" style="left:${X(m.R.v)}%;top:28px"></i>
+          <span style="position:absolute;left:${X(m.bench.med)}%;top:0;bottom:0;border-left:2px dashed var(--ink-3)"></span></div>
+        <div class="row" style="justify-content:space-between;font-size:10px;color:var(--ink-3)"><span>0%</span><span>동일 순위권 ${m.bench.n}작품 분포 · 점선 = 중앙값</span><span>${pct(maxV,0)}</span></div>
+        <div class="mt">${m.alerts.length? m.alerts.map(a=>`<div class="row" style="gap:6px;margin-top:4px"><span class="pill ${LVL[a.level]}">${a.level}</span><small>${esc(a.msg)}</small></div>`).join('') : '<span class="pill good">경보 없음</span>'}</div>`
+        : '<div class="empty mt">순위가 수집되지 않아 동일 순위권 비교를 할 수 없습니다.</div>'}`
+      : `<div class="empty">무료 회차 ${m.R.n}화 — 최소 ${S.cfg.min}화 이상일 때 산출합니다.</div>`}
+    </div>
+    <div class="card span2"><div class="row"><div><h3>회차별 반응 추이</h3><div class="desc">음영 = 초반 20% · 후반 20% 구간 · 최신 ${w.preview}화는 유료 미리보기로 지표 미집계</div></div><div class="sp"></div>
+      <div class="seg" id="mseg">${Object.entries(METRICS).map(([k,v])=>`<button data-k="${k}" class="${workMetric===k?'on':''}">${v[0]}</button>`).join('')}</div></div>
+      <div class="chart"><canvas id="cTrend"></canvas></div></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>지표 비교 · 같은 순위구간 평균</h3><div class="desc">${m.tier!=null?esc(TIERS[m.tier])+' '+tierIds.length+'작품 평균':'순위구간 없음'}</div>
+      <table class="t"><thead><tr><th>지표</th><th class="r">이 작품</th><th class="r">구간 평균</th><th class="r">차이</th></tr></thead><tbody>
+      ${[['별점 참여 유지율','R',1],['댓글 유지율','RC',1],['좋아요 유지율','RL',1],['별점 유지(변화)','RS',1],['평균 댓글참여도 (댓글÷별점참여)','engage',0],['관심수 대비 반응률 (최근 20%)','react',0]].map(([l,k,r])=>{
+        const a = r? m[k].v : m[k], b = r? tmR(k) : tm(k); const d=a-b;
+        return `<tr><td>${l}</td><td class="r num"><b>${pct(a, k==='react'?2:1)}</b></td><td class="r num muted">${pct(b, k==='react'?2:1)}</td><td class="r num ${d>=0?'up':'down'}">${pp(d, k==='react'?2:1)}</td></tr>`; }).join('')}
+      </tbody></table></div>
+    <div class="card"><h3>유사작 비교 <span class="tag">자동 인덱싱</span></h3><div class="desc">해시태그 · 장르 일치 + 무료 회차 수 ±30% + 연재 시기(웹툰 ID 근접) 기준 상위 5편</div>
+      <div class="grid" style="grid-template-columns:1fr;gap:8px">${sims.map(s=>`<div class="row" style="border:1px solid var(--line);border-radius:10px;padding:8px 12px">
+        <div style="flex:1;min-width:0"><b style="cursor:pointer" onclick="location.hash='#/work/${s.o.id}'">${esc(s.o.title)}</b><br><small class="muted">${rankLabel(s.m)} · ${s.o.free.length}화 · #${esc(s.o.tags.filter(t=>w.tags.includes(t)).slice(0,3).join(' #'))}</small></div>
+        <div class="num" style="text-align:right"><b>${pct(s.m.R.v)}</b><br>${gapPill(s.m)}</div>
+        <a class="btn sm" href="#/fandom/${id}/${s.o.id}">나란히 비교</a></div>`).join('')}</div></div>
+  </div>`;
+  document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{ workMetric=b.dataset.k; renderWork(id); });
+  drawTrend('cTrend', w, m, workMetric);
+}
+function drawTrend(cid, w, m, k, flags, onClick){
+  const a = w.free; const labels = a.map(e=>e.n);
+  const val = e => k==='eng' ? (e.sp>0? e.cm/e.sp*100 : null) : e[k];
+  const kk = Math.max(1, Math.floor(a.length*CFG.EDGE));
+  const ranges = a.length>=10 ? [{from:0,to:kk-1,color:css('--b-shade'),label:'초반 20%'},{from:a.length-kk,to:a.length-1,color:css('--l-shade'),label:'후반 20%'}] : [];
+  const fl = new Set((flags||[]).map(f=>f.n));
+  const ds = [{ label:METRICS[k][0], data:a.map(val), borderColor:css('--s1'), backgroundColor:css('--s1'), tension:.25, borderWidth:2,
+    pointRadius:a.map(e=>fl.has(e.n)?5:0), pointBackgroundColor:a.map(e=>fl.has(e.n)?css('--s4'):css('--s1')), pointHoverRadius:5 }];
+  if (k==='sp') ds.push({ label:'댓글 수', data:a.map(e=>e.cm), borderColor:css('--s2'), backgroundColor:css('--s2'), tension:.25, borderWidth:1.5, pointRadius:0, yAxisID:'y2' });
+  chart(cid, { type:'line', data:{ labels, datasets:ds },
+    options:{ onClick, plugins:{ shade:{ranges}, legend:{display:k==='sp', position:'top', align:'end', labels:{boxWidth:10,boxHeight:10}},
+      tooltip:{ callbacks:{ title:i=>`${i[0].label}화`, label:c=>`${c.dataset.label}: ${k==='eng'&&c.datasetIndex===0? c.parsed.y.toFixed(1)+'%' : fmt(c.parsed.y)}` } } },
+      scales:{ x:{ ticks:{ maxTicksLimit:12, callback:(v,i)=>labels[i]+'화' }, grid:{display:false} },
+        y:{ beginAtZero:true, ticks:{ callback:v=> k==='eng'? v+'%' : fmtK(v) } },
+        ...(k==='sp'?{ y2:{ position:'right', beginAtZero:true, grid:{display:false}, ticks:{ callback:v=>fmtK(v) } } }:{}) } } });
+}
+
+/* ════════════════════════════════════════════════════════════
+   SCR-03 72시간 모니터 (F2)
+   ════════════════════════════════════════════════════════════ */
+function renderMonitor(id, epSel){
+  id = id || curId(); const w = W(id); if (!w) return renderNotFound(); setCur(id); const m = M(id);
+  document.title = `${w.title} · 72h 모니터`;
+  const cm = commentMetrics(id);
+  const last = w.free[w.free.length-1], prev5 = w.free.slice(-6,-1);
+  const idxSp = last && prev5.length ? last.sp/mean(prev5.map(e=>e.sp)) : NaN;
+  const idxCm = last && prev5.length ? last.cm/mean(prev5.map(e=>e.cm)) : NaN;
+  const sr = w.series; const sameGenre = sr ? S.list.filter(o=>o.series && o.series.genre===sr.genre && isFinite(M(o.id).dlPerEp)) : [];
+  const dlP = sr && isFinite(m.dlPerEp) && sameGenre.length ? sameGenre.filter(o=>M(o.id).dlPerEp < m.dlPerEp).length/sameGenre.length : NaN;
+  let epBlock = '';
+  if (cm && cm.eps.length){
+    const sel = cm.eps.find(e=>e.n==epSel) || cm.eps[cm.eps.length-1];
+    epBlock = `
+    <div class="card mt"><div class="row"><h3>회차별 호응률 <span class="tag">댓글 ${fmt(cm.total)}건</span></h3><div class="sp"></div>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px">회차 <select onchange="location.hash='#/monitor/${id}/'+this.value">${cm.eps.map(e=>`<option value="${e.n}" ${e===sel?'selected':''}>${e.n}화</option>`).join('')}</select></label></div>
+      <div class="grid g4 mt">
+        <div class="kpi"><span class="l">사전호응률</span><span class="v num">${isFinite(sel.pre)?sel.pre.toFixed(2):'—'}</span><span class="s">유료 댓글 ${fmt(sel.preN)} ÷ 공개 후 72h ${fmt(sel.h72)}</span></div>
+        <div class="kpi"><span class="l">초기호응률</span><span class="v num">${isFinite(sel.early)?sel.early.toFixed(2):'—'}</span><span class="s">3h ${fmt(sel.h3)} ÷ 72h</span></div>
+        <div class="kpi"><span class="l">24h 도달률</span><span class="v num">${sel.h72?(sel.h24/sel.h72).toFixed(2):'—'}</span><span class="s">24h ${fmt(sel.h24)} ÷ 72h</span></div>
+        <div class="kpi"><span class="l">팬덤의존도</span><span class="v num ${sel.dep>0.3?'down':''}">${isFinite(sel.dep)?(sel.dep>0?'+':'')+sel.dep.toFixed(2):'—'}</span><span class="s">사전 − 초기 · 결제언급 ${pct(sel.payRate)}</span></div>
+      </div></div>
+    <div class="grid g2 mt">
+      <div class="card"><h3>공개 후 누적 댓글 속도</h3><div class="desc">0시 = 무료 공개 · 0 이전 = 유료 미리보기 댓글 · 회색 = 작품 평균</div><div class="chart"><canvas id="cCum"></canvas></div></div>
+      <div class="card"><h3>요일 × 시간 댓글 분포</h3><div class="desc">작품 전체 댓글 기준 · 진할수록 많음</div><div id="heat"></div></div>
+    </div>
+    <div class="card mt"><h3>사전호응률 · 초기호응률 추이</h3><div class="desc">사전호응률이 꾸준하면 결제층이 넓고, 급변하면 특정 회차만 결제됩니다 (R3)</div><div class="chart sm"><canvas id="cPre"></canvas></div></div>`;
+    setTimeout(()=>drawMonitor(cm, sel), 0);
+  } else epBlock = `<div class="card mt"><h3>호응률 · 누적 댓글 속도 · 시간대 히트맵</h3><div class="desc">사전 = 유료 댓글 ÷ 72h 댓글 · 초기 = 3h ÷ 72h · 팬덤의존도 = 사전 − 초기</div>${emptyComments()}</div>`;
+  $('#view').innerHTML = `
+  <div class="ph"><div><div class="crumb">SCR-03 · F2 72시간 초기 반응</div><h1>72시간 모니터 — ${esc(w.title)}</h1><div class="sub">유료 독자의 반응을 무료 공개 전에 읽는다</div></div>${workSwitcher('monitor', id)}</div>
+  <div class="grid g4">
+    <div class="card kpi"><span class="l">유료 미리보기 회차</span><span class="v num">${w.preview}<small>화</small></span><span class="s">최신 ${w.preview}화는 지표 미집계 = 유료 구간 (전체 ${w.eps.length}화)</span></div>
+    <div class="card kpi"><span class="l">최신 무료 회차 반응 지수</span><span class="v num ${idxSp<0.85?'down':''}">${isFinite(idxSp)?(idxSp*100).toFixed(0):'—'}</span><span class="s">${last?last.n+'화':''} 별점 참여 ÷ 직전 5화 평균 × 100 · 댓글 ${isFinite(idxCm)?(idxCm*100).toFixed(0):'—'}</span></div>
+    <div class="card kpi"><span class="l">시리즈 누적 다운로드</span><span class="v num">${sr&&isFinite(sr.dl)?fmtK(sr.dl):'—'}</span><span class="s">${sr? `회차당 ${fmtK(m.dlPerEp)} · ${esc(sr.genre)} 장르 상위 ${isFinite(dlP)?Math.max(1,Math.round((1-dlP)*100))+'%':'—'}` : '시리즈 매칭 없음'}</span></div>
+    <div class="card kpi"><span class="l">시리즈 평점 · 댓글</span><span class="v num">${sr&&isFinite(sr.rating)?sr.rating:'—'}</span><span class="s">${sr?`댓글 ${fmt(sr.cm)} · 시리즈 ${isFinite(sr.ep)?sr.ep+'화':'—'}`:'—'}</span></div>
+  </div>
+  <div class="lead mt"><b>매출 대체 지표</b> — 시리즈 다운로드 × 쿠키 단가로 매출을 추정합니다. 현재 시트는 1회 스냅샷이라 증가량(6시간 Δ)은 시점별 재수집이 쌓이면 표시됩니다. 최신 무료 회차는 누적 기간이 짧아 지수가 낮게 나올 수 있습니다.</div>
+  ${epBlock}`;
+}
+function drawMonitor(cm, sel){
+  const H=3600e3, hrs=[...Array(73).keys()];
+  const cum = (e) => { const pre=e.preN; return hrs.map(h=>pre + e.list.filter(c=>isFinite(e.open) && c.at>=e.open && c.at<e.open+h*H).length); };
+  const all = cm.eps.filter(e=>isFinite(e.open)).map(cum);
+  const avg = hrs.map((_,i)=>mean(all.map(a=>a[i])));
+  chart('cCum', { type:'line', data:{ labels:hrs, datasets:[
+    { label:`${sel.n}화`, data:cum(sel), borderColor:css('--s1'), backgroundColor:css('--s1'), pointRadius:0, borderWidth:2, tension:.2 },
+    { label:'작품 평균', data:avg, borderColor:css('--s5'), borderDash:[4,4], pointRadius:0, borderWidth:1.5 } ] },
+    options:{ plugins:{ legend:{display:true,position:'top',align:'end',labels:{boxWidth:10,boxHeight:10}}, tooltip:{callbacks:{title:i=>`공개 후 ${i[0].label}h`}} },
+      scales:{ x:{ ticks:{ callback:(v)=>[0,3,24,48,72].includes(v)?v+'h':'' , autoSkip:false, maxRotation:0 }, grid:{display:false} }, y:{ beginAtZero:true } } } });
+  const g = Array.from({length:7},()=>Array(24).fill(0));
+  for (const e of cm.eps) for (const c of e.list){ const d=new Date(c.at); g[(d.getDay()+6)%7][d.getHours()]++; }
+  const mx = Math.max(1,...g.flat());
+  $('#heat').innerHTML = `<div class="heat"><span></span>${[...Array(24).keys()].map(h=>`<span style="text-align:center">${h%6===0?h:''}</span>`).join('')}
+    ${g.map((r,i)=>`<span class="hl">${DAYS[i]}</span>${r.map((v,h)=>`<div title="${DAYS[i]} ${h}시 · ${v}건" style="background:color-mix(in srgb,var(--pri) ${Math.round(v/mx*100)}%,var(--panel-2))"></div>`).join('')}`).join('')}</div>`;
+  chart('cPre', { type:'line', data:{ labels:cm.eps.map(e=>e.n), datasets:[
+    { label:'사전호응률', data:cm.eps.map(e=>e.pre), borderColor:css('--s1'), backgroundColor:css('--s1'), pointRadius:2, tension:.2 },
+    { label:'초기호응률', data:cm.eps.map(e=>e.early), borderColor:css('--s3'), backgroundColor:css('--s3'), pointRadius:2, tension:.2 } ] },
+    options:{ plugins:{legend:{display:true,position:'top',align:'end',labels:{boxWidth:10,boxHeight:10}}, tooltip:{callbacks:{title:i=>i[0].label+'화', label:c=>`${c.dataset.label}: ${c.parsed.y?.toFixed(2)}`}}},
+      scales:{ x:{grid:{display:false}, ticks:{callback:(v,i)=>cm.eps[i].n+'화', maxTicksLimit:14}}, y:{beginAtZero:true} } } });
+}
+
+/* ════════════════════════════════════════════════════════════
+   SCR-04 팬덤 구조 (F3) — 두 작품 나란히
+   ════════════════════════════════════════════════════════════ */
+function renderFandom(a, b){
+  a = a || curId(); const wa = W(a); if (!wa) return renderNotFound(); setCur(a);
+  if (!b || !W(b) || b===a){ b = S.watch.find(x=>x!==a && W(x)) || similarOf(wa,1)[0]?.o.id; }
+  const wb = W(b), ma = M(a), mb = M(b);
+  document.title = `${wa.title} vs ${wb.title} · 팬덤 구조`;
+  const opts = (sel, other) => { const ids=[...new Set([sel, ...S.watch, ...similarOf(W(other)||wa,6).map(s=>s.o.id)])].filter(x=>W(x)&&x!==other);
+    return ids.map(x=>`<option value="${x}" ${x==sel?'selected':''}>${esc(W(x).title)}</option>`).join(''); };
+  const vrow = (l, va, vb, f, better='high') => { const good = better==='high' ? va>vb : va<vb;
+    return `<div class="card"><div class="l muted" style="font-size:12px;text-align:center;margin-bottom:6px">${l}</div><div class="vs"><span class="a num">${f(va)}</span><span class="x">vs</span><span class="b num">${f(vb)}</span></div>
+    <div style="text-align:center;font-size:11px;margin-top:4px" class="muted">${isFinite(va)&&isFinite(vb)&&vb? (va/vb>=1? `A가 ${(va/vb).toFixed(1)}배`:`B가 ${(vb/va).toFixed(1)}배`) : ''}</div></div>`; };
+  const ca = commentMetrics(a), cb = commentMetrics(b);
+  const n2 = v=> isFinite(v)? v.toFixed(1) : '—';
+  $('#view').innerHTML = `
+  <div class="ph"><div><div class="crumb">SCR-04 · F3 팬덤 구조</div><h1>두 작품 나란히 비교</h1><div class="sub">매출·순위가 같아도 유지율과 팬덤 구조는 다를 수 있다 (R3)</div></div>
+    <div class="row noprint"><label class="field">A<select onchange="location.hash='#/fandom/'+this.value+'/${b}'">${opts(a,b)}</select></label>
+    <label class="field">B (비교)<select onchange="location.hash='#/fandom/${a}/'+this.value">${opts(b,a)}</select></label></div></div>
+  <div class="legend"><span><i style="background:var(--s1)"></i>A ${esc(wa.title)} · ${rankLabel(ma)}</span><span><i style="background:var(--s2)"></i>B ${esc(wb.title)} · ${rankLabel(mb)}</span></div>
+  <div class="grid g4 mt">
+    ${vrow('참여 유지율', ma.R.v, mb.R.v, v=>pct(v))}
+    ${vrow('댓글 유지율', ma.RC.v, mb.RC.v, v=>pct(v))}
+    ${vrow('평균 댓글참여도', ma.engage, mb.engage, v=>pct(v))}
+    ${vrow('회차당 시리즈 다운로드', ma.dlPerEp, mb.dlPerEp, fmtK)}
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>별점 참여 지수</h3><div class="desc">각 작품 초반 20% 평균 = 100 · 같은 축으로 이탈 속도 비교</div><div class="chart"><canvas id="cIdx"></canvas></div></div>
+    <div class="card"><h3>회차별 댓글참여도</h3><div class="desc">댓글 수 ÷ 별점 참여 수 — 적극 반응 독자 비중</div><div class="chart"><canvas id="cEng"></canvas></div></div>
+  </div>
+  <div class="card mt"><h3>팬덤 구조 — 유입 · 복귀 · 공감 <span class="tag">댓글 작성자 코호트</span></h3><div class="desc">이탈률이 같아도 신규 유입과 복귀가 유지력을 가른다 · 닉네임은 SHA-256 해시로만 표시</div>
+    ${(ca||cb) ? `<div class="grid g5">
+      ${[['회차당 신규 작성자','newA',n2],['회차당 복귀 작성자','retA',n2],['직전 회차 대비 이탈률','churn',v=>pct(v)],['공감비 (찬성÷반대)','likeRatio',n2],['결제언급률 (72h)','payRate',v=>pct(v)]]
+        .map(([l,k,f])=>`<div><div class="muted" style="font-size:12px">${l}</div><div class="vs" style="grid-template-columns:auto auto auto;justify-content:start;gap:8px"><span class="a num" style="font-size:18px">${ca?f(ca[k]):'—'}</span><span class="x">vs</span><span class="b num" style="font-size:18px">${cb?f(cb[k]):'—'}</span></div></div>`).join('')}
+      </div>
+      <div class="grid g2 mt"><div><div class="chart sm"><canvas id="cCoh"></canvas></div></div>
+      <div><h3 style="font-size:13px">헤비유저 (전체 회차 50% 초과 작성)</h3><div id="heavy" class="mt" style="font-size:12px"></div>
+        <div class="muted mt" style="font-size:12px">무료·유료 댓글 수 상관 A ${ca?n2(ca.corrFreePaid*1):'—'} · B ${cb?n2(cb.corrFreePaid*1):'—'} · 헤비유저 유료댓글 점유 A ${ca?pct(ca.heavyPaidShare):'—'} · B ${cb?pct(cb.heavyPaidShare):'—'}</div></div></div>`
+      : emptyComments()}
+  </div>`;
+  const idx = (w) => { const r=M(w.id).R; const base = r.f || mean(w.free.slice(0,Math.max(1,Math.floor(w.free.length*CFG.EDGE))).map(e=>e.sp)); return w.free.map(e=>({x:e.n, y:e.sp/base*100})); };
+  const sc = { x:{ type:'linear', title:{display:true,text:'회차'}, grid:{display:false} }, y:{ beginAtZero:true } };
+  chart('cIdx', { type:'line', data:{ datasets:[
+    { label:wa.title, data:idx(wa), borderColor:css('--s1'), backgroundColor:css('--s1'), pointRadius:0, borderWidth:2, tension:.25 },
+    { label:wb.title, data:idx(wb), borderColor:css('--s2'), backgroundColor:css('--s2'), pointRadius:0, borderWidth:2, tension:.25 } ] },
+    options:{ interaction:{mode:'nearest',intersect:false}, plugins:{ legend:{display:true,position:'top',align:'end',labels:{boxWidth:10,boxHeight:10}}, tooltip:{callbacks:{title:i=>i[0].parsed.x+'화', label:c=>`${c.dataset.label}: ${c.parsed.y.toFixed(0)}`}} }, scales:sc } });
+  const eng = w => w.free.filter(e=>e.sp>0).map(e=>({x:e.n, y:e.cm/e.sp*100}));
+  chart('cEng', { type:'line', data:{ datasets:[
+    { label:wa.title, data:eng(wa), borderColor:css('--s1'), backgroundColor:css('--s1'), pointRadius:0, borderWidth:1.6, tension:.25 },
+    { label:wb.title, data:eng(wb), borderColor:css('--s2'), backgroundColor:css('--s2'), pointRadius:0, borderWidth:1.6, tension:.25 } ] },
+    options:{ interaction:{mode:'nearest',intersect:false}, plugins:{ legend:{display:true,position:'top',align:'end',labels:{boxWidth:10,boxHeight:10}}, tooltip:{callbacks:{title:i=>i[0].parsed.x+'화', label:c=>`${c.dataset.label}: ${c.parsed.y.toFixed(1)}%`}} },
+      scales:{ ...sc, y:{ beginAtZero:true, ticks:{callback:v=>v+'%'} } } } });
+  if (ca||cb){
+    const ds=[]; const add=(c,w,col,lab)=>{ if(!c) return; ds.push({ label:`${lab} 신규`, data:c.eps.map(e=>({x:e.n,y:e.newA})), backgroundColor:css(col), stack:lab },{ label:`${lab} 복귀`, data:c.eps.map(e=>({x:e.n,y:e.retA})), backgroundColor:`color-mix(in srgb, ${css(col)} 45%, transparent)`, stack:lab }); };
+    add(ca,wa,'--s1','A'); add(cb,wb,'--s2','B');
+    chart('cCoh', { type:'bar', data:{datasets:ds}, options:{ plugins:{legend:{display:true,position:'top',align:'end',labels:{boxWidth:10,boxHeight:10}}}, scales:{ x:{type:'linear',stacked:true,grid:{display:false}}, y:{stacked:true,beginAtZero:true} } } });
+    (async()=>{ const rows=[]; for (const [lab,c] of [['A',ca],['B',cb]]) if(c) for (const h of c.heavy.slice(0,5)) rows.push(`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line-2);padding:4px 0"><span><span class="pill ${lab==='A'?'info':'good'}">${lab}</span> <code>${(await sha(h.a)).slice(0,4)}…</code></span><span class="num">${h.eps}회 · 유료 ${h.paid}</span></div>`);
+      const el=$('#heavy'); if(el) el.innerHTML = rows.join('') || '<span class="muted">해당 작성자 없음</span>'; })();
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   SCR-05 회차 진단 (F4) — 정성 검토 큐 · 조치 등록
+   ════════════════════════════════════════════════════════════ */
+const ACTION_TYPES = ['회차 끊기 조정','썸네일 교체','연참','프로모션','작가 피드백','기타'];
+function renderEpisodes(id, epSel){
+  id = id || curId(); const w = W(id); if (!w) return renderNotFound(); setCur(id); const m = M(id);
+  document.title = `${w.title} · 회차 진단`;
+  const flags = m.flags;
+  const sel = flags.find(f=>f.n==epSel) || (epSel && w.free.find(e=>e.n==epSel) ? {n:+epSel, e:w.free.find(e=>e.n==epSel), items:[]} : flags[flags.length-1]) || (w.free.length? {n:w.free[w.free.length-1].n, e:w.free[w.free.length-1], items:[]} : null);
+  const body = w.free.filter(e=>e.n>5);
+  const avg = { sp:mean(body.map(e=>e.sp)), cm:mean(body.map(e=>e.cm)), like:mean(body.map(e=>e.like)), eng:mean(body.filter(e=>e.sp>0).map(e=>e.cm/e.sp)) };
+  const acts = S.actions.filter(a=>a.titleId===id);
+  const pill = it => `<span class="pill ${it.code==='SYNC_DROP'?'bad':it.code==='SURGE'?'warn':'info'}">${esc(it.label)}</span>`;
+  const e = sel?.e; const prevE = e ? w.free[w.free.indexOf(e)-1] : null;
+  const cmts = S.comments?.[id]?.filter(c=>c.ep===sel?.n) || [];
+  const best = cmts.filter(c=>c.best).sort((a,b)=>b.lk-a.lk); const top = (best.length?best:[...cmts].sort((a,b)=>b.lk-a.lk)).slice(0,6);
+  const cat = tx => Object.entries(CFG.CAT_WORDS).filter(([k,ws])=>ws.some(x=>tx.includes(x))).map(([k])=>k);
+  const hi = tx => { let s=esc(tx); for (const k of CFG.PAY_WORDS) s=s.split(esc(k)).join(`<mark style="background:var(--warn-soft);color:var(--warn)">${esc(k)}</mark>`); return s; };
+  const now = Date.now();
+  $('#view').innerHTML = `
+  <div class="ph"><div><div class="crumb">SCR-05 · F4 회차 진단 · 정성 검토 큐</div><h1>회차 진단 — ${esc(w.title)}</h1>
+    <div class="sub">무료 ${w.free.length}화 중 시스템이 고른 급변 ${flags.length}화만 검토 · 1~5화 런칭 구간 제외</div></div>${workSwitcher('episodes', id)}</div>
+  <div class="grid" style="grid-template-columns:minmax(240px,300px) minmax(0,1fr)">
+    <div class="card"><h3>정성 검토 큐 <span class="tag">${flags.length}화</span></h3><div class="desc">댓글 · 댓글참여도 ≥ 직전 5화 중앙값 ×1.8 · 5화 구간 별점 참여·댓글 동시 15%↓</div>
+      <div class="queue">${flags.length ? [...flags].reverse().map(f=>`<div class="qi ${f.n===sel?.n?'on':''}" onclick="location.hash='#/episodes/${id}/${f.n}'"><div class="h"><b>${f.n}화</b><small class="muted num">댓글 ${fmt(f.e.cm)} · 별점참여 ${fmt(f.e.sp)}</small></div><div class="f">${f.items.map(pill).join('')}</div></div>`).join('') : '<div class="empty">선별된 급변 회차가 없습니다.</div>'}</div></div>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="card"><h3>회차별 반응 · 급변 회차 표시</h3><div class="desc">빨간 점 = 검토 대상 회차 · 음영 = 초반/후반 20%</div><div class="chart"><canvas id="cEp"></canvas></div></div>
+      ${e ? `<div class="grid g2">
+        <div class="card"><h3>${sel.n}화 상세</h3><div class="desc">${sel.items.length? sel.items.map(i=>esc(i.label)).join(' · ') : '선별 규칙에 해당하지 않는 회차'}</div>
+          <table class="t"><thead><tr><th>지표</th><th class="r">${sel.n}화</th><th class="r">작품 평균</th><th class="r">직전 회차 대비</th></tr></thead><tbody>
+          ${[['별점 참여 수','sp'],['댓글 수','cm'],['좋아요 수','like']].map(([l,k])=>`<tr><td>${l}</td><td class="r num"><b>${fmt(e[k])}</b></td><td class="r num muted">${fmt(avg[k])}</td><td class="r num ${prevE&&e[k]>=prevE[k]?'up':'down'}">${prevE? ((e[k]/prevE[k]-1)*100).toFixed(1)+'%':'—'}</td></tr>`).join('')}
+          <tr><td>댓글참여도</td><td class="r num"><b>${pct(e.cm/e.sp)}</b></td><td class="r num muted">${pct(avg.eng)}</td><td class="r num">${prevE? pp(e.cm/e.sp - prevE.cm/prevE.sp) : '—'}</td></tr>
+          <tr><td>별점</td><td class="r num"><b>${isFinite(e.star)?e.star.toFixed(2):'—'}</b></td><td class="r num muted">${mean(body.map(x=>x.star)).toFixed(2)}</td><td></td></tr></tbody></table></div>
+        <div class="card"><h3>베스트 댓글 · 카테고리</h3><div class="desc">스토리 · 작화 · 연출 · 캐릭터 키워드 태깅 · 결제 키워드 강조 (긍·부정 혼재 주의)</div>
+          ${S.comments ? (top.length ? top.map(c=>`<div style="border-bottom:1px solid var(--line-2);padding:7px 0"><div class="row" style="gap:4px">${cat(c.tx).map(k=>`<span class="pill info">${k}</span>`).join('')}${c.pay?'<span class="pill warn">결제</span>':''}${c.preview?'<span class="pill mute">미리보기</span>':''}</div>
+            <div style="margin-top:4px">${hi(c.tx.slice(0,140))}</div><small class="muted">찬성 ${fmt(c.lk)} · 반대 ${fmt(c.dk)} · 대댓글 ${fmt(c.rp)}</small></div>`).join('') : '<div class="empty">이 회차의 댓글이 시트에 없습니다.</div>') : emptyComments()}
+        </div></div>` : ''}
+      <div class="grid g2">
+        <div class="card noprint"><h3>조치 등록 <span class="tag">x2</span></h3><div class="desc">등록 시 재측정 = 다음 회차 공개(주 1회 가정) + 72h 자동 설정 · 이 브라우저에 저장</div>
+          <div class="grid g2" style="gap:10px">
+            <label class="field">유형<select id="aType">${ACTION_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+            <label class="field">대상 회차<input id="aEp" type="number" value="${sel?.n||''}"></label>
+            <label class="field" style="grid-column:span 2">연결 경보<select id="aAlert"><option value="">없음</option>${m.alerts.map(a=>`<option value="${a.key}">${a.level} · ${esc(a.msg.slice(0,40))}</option>`).join('')}</select></label>
+            <label class="field" style="grid-column:span 2">메모<textarea id="aMemo" placeholder="예: 20화 엔딩을 결투 직전으로 조정"></textarea></label>
+          </div><div class="row mt"><div class="sp"></div><button class="btn pri" id="aSave">등록</button></div></div>
+        <div class="card"><h3>조치 이력 · 효과</h3><div class="desc">재측정 시점 이후 같은 산식의 참여 유지율과 비교</div>
+          ${acts.length ? acts.map(a=>{ const due = now>=a.remeasureAt; const eff = m.R.v - a.retAt;
+            return `<div style="border-bottom:1px solid var(--line-2);padding:8px 0"><div class="row"><b>${esc(a.type)}</b><small class="muted">${a.ep?a.ep+'화 · ':''}${new Date(a.created).toLocaleDateString('ko-KR')}</small><div class="sp"></div>
+              ${due? `<span class="pill ${eff>=0?'good':'bad'}">유지율 ${pp(eff)}</span>` : `<span class="pill mute">재측정 ${new Date(a.remeasureAt).toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'})}</span>`}
+              <button class="btn ghost sm noprint" onclick="if(confirm('이 조치 기록을 삭제할까요?')){removeAction('${a.id}');computeAll();route()}">✕</button></div>
+              ${a.memo?`<div class="muted" style="font-size:12px">${esc(a.memo)}</div>`:''}<small class="muted">조치 시점 유지율 ${pct(a.retAt)}</small></div>`; }).join('') : '<div class="empty">아직 등록된 조치가 없습니다.</div>'}
+        </div></div>
+    </div></div>`;
+  drawTrend('cEp', w, m, 'sp', flags, (ev, els) => { if (els.length) location.hash = `#/episodes/${id}/${w.free[els[0].index].n}`; });
+  $('#aSave').onclick = () => {
+    const created = Date.now();
+    addAction({ id: created.toString(36), titleId:id, title:w.title, type:$('#aType').value, ep:toNum($('#aEp').value)||null,
+      alertKey:$('#aAlert').value || null, memo:$('#aMemo').value.trim(), created, remeasureAt: created + (7*24+72)*3600e3, retAt:m.R.v, gapAt:m.gap });
+    computeAll(); toast('조치를 등록했습니다 · 재측정 일정이 설정되었습니다'); route();
   };
-
-  // Chart 1: avg interest by day
-  new Chart(document.getElementById('chart-interest'), {
-    type: 'bar',
-    data: {
-      labels: DAY_ORDER,
-      datasets: [{ data: avgInterest, backgroundColor: '#c8ff0033', borderColor: '#c8ff00', borderWidth: 1.5, borderRadius: 4, borderSkipped: false }]
-    },
-    options: { ...chartDefaults, scales: {
-      x: { grid: { display: false }, ticks: { color: '#666' } },
-      y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666', callback: v => fmtNum(v) } }
-    }}
-  });
-
-  // Chart 2: avg episodes by day
-  new Chart(document.getElementById('chart-episodes'), {
-    type: 'bar',
-    data: {
-      labels: DAY_ORDER,
-      datasets: [{ data: avgEpisodes, backgroundColor: '#ff6b3533', borderColor: '#ff6b35', borderWidth: 1.5, borderRadius: 4, borderSkipped: false }]
-    },
-    options: { ...chartDefaults, scales: {
-      x: { grid: { display: false }, ticks: { color: '#666' } },
-      y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666', callback: v => v + '화' } }
-    }}
-  });
-
-  // Chart 3: distribution
-  const bins = [0, 10000, 50000, 200000, 500000, 1000000, Infinity];
-  const binLabels = ['~1만','1~5만','5~20만','20~50만','50~100만','100만+'];
-  const binCounts = new Array(binLabels.length).fill(0);
-  interests.forEach(v => {
-    for (let i = 0; i < bins.length-1; i++) {
-      if (v >= bins[i] && v < bins[i+1]) { binCounts[i]++; break; }
-    }
-  });
-  new Chart(document.getElementById('chart-dist'), {
-    type: 'doughnut',
-    data: {
-      labels: binLabels,
-      datasets: [{ data: binCounts, backgroundColor: ['#1a2a1a','#2a4a1a','#3a7a20','#639922','#8bc34a','#c8ff00'], borderColor: '#0a0a0f', borderWidth: 2 }]
-    },
-    options: { ...chartDefaults, cutout: '60%',
-      plugins: { legend: { display: true, position: 'right', labels: { color: '#888', font: { size: 11 }, boxWidth: 10, padding: 8 } } }
-    }
-  });
-
-  // Chart 4: count by day
-  new Chart(document.getElementById('chart-count'), {
-    type: 'bar',
-    data: {
-      labels: DAY_ORDER,
-      datasets: [{ data: dayCounts, backgroundColor: '#8b5cf633', borderColor: '#8b5cf6', borderWidth: 1.5, borderRadius: 4, borderSkipped: false }]
-    },
-    options: { ...chartDefaults, scales: {
-      x: { grid: { display: false }, ticks: { color: '#666' } },
-      y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666', callback: v => v + '편' } }
-    }}
-  });
-
-  // Top 10
-  const top10 = [...unique].sort((a,b) => b._interest - a._interest).slice(0, 10);
-  const maxI = top10[0]._interest;
-  const tbody = document.getElementById('top10-body');
-  tbody.innerHTML = top10.map((r, i) => `
-    <tr>
-      <td class="rank-num ${i < 3 ? 'top3' : ''}">${i+1}</td>
-      <td class="webtoon-title">${r[COL.title]}</td>
-      <td><span class="tag-day">${r[COL.day]}</span></td>
-      <td style="color:var(--muted)">${r._episodes ? r._episodes + '화' : '—'}</td>
-      <td style="font-weight:500">${r._interest.toLocaleString()}</td>
-      <td class="bar-cell">
-        <div class="bar-bg">
-          <div class="bar-fill" style="width:${Math.round(r._interest/maxI*100)}%"></div>
-        </div>
-      </td>
-    </tr>
-  `).join('');
 }
 
-async function loadData() {
-  try {
-    const res = await fetch(CSV_URL);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const text = await res.text();
-    if (text.includes('<!DOCTYPE') || text.includes('<html')) throw new Error('PRIVATE_SHEET');
-    const rows = parseCSV(text);
-    if (rows.length === 0) throw new Error('EMPTY');
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('dashboard').style.display = 'block';
-    buildCharts(rows);
-  } catch (e) {
-    document.getElementById('loading').style.display = 'none';
-    const errDiv = document.getElementById('error-msg');
-    errDiv.style.display = 'block';
-    if (e.message === 'PRIVATE_SHEET') {
-      errDiv.innerHTML = `
-        <strong>⚠️ 구글 시트 접근 오류</strong><br>
-        시트가 비공개 상태입니다. 아래 방법으로 공개 설정을 변경해 주세요:<br><br>
-        1. 구글 시트 열기 → 오른쪽 상단 <strong>공유</strong> 버튼 클릭<br>
-        2. <strong>"링크가 있는 모든 사용자"</strong> → <strong>뷰어</strong>로 설정<br>
-        3. 페이지 새로고침
-      `;
-    } else {
-      errDiv.innerHTML = `<strong>데이터 로드 실패:</strong> ${e.message}`;
-    }
+/* ════════════════════════════════════════════════════════════
+   SCR-06 주간 리포트
+   ════════════════════════════════════════════════════════════ */
+function renderReport(){
+  const ws = S.watch.map(W).filter(Boolean); const now = Date.now(), D14 = 14*864e5, D7 = 7*864e5;
+  const withAlert = ws.filter(w=>M(w.id).alerts.length);
+  const acted = withAlert.filter(w=>S.actions.some(a=>a.titleId===w.id && now-a.created<=D14));
+  const rate = withAlert.length ? acted.length/withAlert.length : NaN;
+  const today = new Date(); const wk = `${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
+  const line = w => { const m=M(w.id); const out=[];
+    if (isFinite(m.R.v)) out.push(`참여 유지율 <b>${pct(m.R.v)}</b>${m.bench?` — ${esc(m.bench.scope)} 중앙값 ${pct(m.bench.med)} 대비 <b class="${m.gap>=0?'up':'down'}">${pp(m.gap)}</b>, 구간 내 상위 ${Math.max(1,Math.round((1-m.pctl)*100))}%`:''}`);
+    else out.push(`무료 ${m.R.n}화로 유지율 산출 기준(${S.cfg.min}화) 미달`);
+    out.push(`댓글 유지율 ${pct(m.RC.v)} · 평균 댓글참여도 ${pct(m.engage)}${isFinite(m.dlPerEp)?` · 회차당 시리즈 다운로드 ${fmtK(m.dlPerEp)}`:''}`);
+    const recent = m.flags.filter(f=>f.n >= (w.free[w.free.length-1]?.n||0)-10);
+    if (recent.length) out.push(`최근 10화 급변 회차: ${recent.map(f=>`${f.n}화(${f.items.map(i=>i.code==='SURGE'?'댓글 급증':i.code==='ENGAGE'?'댓글참여도 급등':'동시 하락').join('·')})`).join(', ')}`);
+    m.alerts.forEach(a=>out.push(`<span class="pill ${a.status==='조치완료'?'good':LVL[a.level]}">${a.status==='조치완료'?'조치완료':a.level}</span> ${esc(a.msg)}`));
+    S.actions.filter(a=>a.titleId===w.id && now-a.created<=D7).forEach(a=>out.push(`이번 주 조치: ${esc(a.type)}${a.ep?` (${a.ep}화)`:''}${a.memo?` — ${esc(a.memo)}`:''}`));
+    return out; };
+  $('#view').innerHTML = `
+  <div class="ph"><div><div class="crumb">SCR-06 · WEEKLY</div><h1>주간 PD 리포트</h1><div class="sub">${wk} 기준 · 순위 기준일 ${esc(S.rankDate)} · 담당 · 관심 ${ws.length}편</div></div>
+    <div class="row noprint"><button class="btn" onclick="exportActions()">조치 이력 CSV</button><button class="btn pri" onclick="window.print()">인쇄 · PDF 저장</button></div></div>
+  <div class="grid g4">
+    <div class="card kpi"><span class="l">Y 평균 참여 유지율</span><span class="v num">${pct(mean(ws.map(w=>M(w.id).R.v).filter(isFinite)))}</span><span class="s">목표 상위 10~30% 구간 평균 ${pct(S.bench.tier[1].mean)}</span></div>
+    <div class="card kpi"><span class="l">경보 작품</span><span class="v num">${withAlert.length}<small>편</small></span><span class="s">고위험 ${ws.filter(w=>M(w.id).alerts.some(a=>a.level==='고위험')).length}편</span></div>
+    <div class="card kpi"><span class="l">x2 조치 이행률</span><span class="v num">${isFinite(rate)?pct(rate,0):'—'}</span><span class="s">경보 작품 중 2주 내 조치 ${acted.length}/${withAlert.length} · 목표 60%</span></div>
+    <div class="card kpi"><span class="l">이번 주 등록 조치</span><span class="v num">${S.actions.filter(a=>now-a.created<=D7).length}<small>건</small></span><span class="s">전체 누적 ${S.actions.length}건</span></div>
+  </div>
+  <div class="grid g2 mt report">${ws.map(w=>{ const m=M(w.id); return `<div class="card"><div class="row"><h2>${esc(w.title)}</h2><div class="sp"></div>${tierPill(m)}<span class="muted num" style="font-size:12px">${rankLabel(m)}</span></div>
+    <ul>${line(w).map(l=>`<li>${l}</li>`).join('')}</ul><div class="row mt noprint"><a class="btn sm" href="#/work/${w.id}">작품 진단</a><a class="btn sm" href="#/episodes/${w.id}">회차 진단</a></div></div>`; }).join('') || '<div class="empty">홈에서 관심 작품을 추가하세요.</div>'}</div>`;
+}
+function exportActions(){
+  const h = ['작품','웹툰 ID','유형','회차','메모','등록일','재측정 예정','조치 시점 유지율','현재 유지율'];
+  const rows = S.actions.map(a=>[a.title,a.titleId,a.type,a.ep||'',a.memo,new Date(a.created).toISOString().slice(0,10),new Date(a.remeasureAt).toISOString().slice(0,10),pct(a.retAt),pct(M(a.titleId)?.R.v)]);
+  const csvs = [h,...rows].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const b = new Blob(['﻿'+csvs], {type:'text/csv;charset=utf-8'}); const u = URL.createObjectURL(b);
+  const l = document.createElement('a'); l.href=u; l.download=`조치이력_${new Date().toISOString().slice(0,10)}.csv`; l.click(); setTimeout(()=>URL.revokeObjectURL(u), 1000);
+}
+
+/* ════════════════════════════════════════════════════════════
+   시장 · 벤치마크 (기존 기술통계 + R1)
+   ════════════════════════════════════════════════════════════ */
+function renderMarket(){
+  document.title = 'WEBTOON STATION · 시장 · 벤치마크';
+  const ws = S.list, ints = ws.map(w=>w.interest).filter(isFinite), eps = ws.map(w=>w.totalEp).filter(isFinite);
+  const top = [...ws].sort((a,b)=>(b.interest||0)-(a.interest||0));
+  const B = S.bench.tier;
+  const dayRows = DAYS.map(d=>{ const list=ws.filter(w=>w.days.includes(d)); return { d, n:list.length, int:mean(list.map(w=>w.interest).filter(isFinite)), ep:mean(list.map(w=>w.totalEp).filter(isFinite)) }; });
+  $('#view').innerHTML = `
+  <div class="ph"><div><div class="crumb">MARKET · R1 벤치마크</div><h1>시장 현황 · 순위구간 벤치마크</h1><div class="sub">상세정보 수집일 ${esc(S.collected)} · 순위 기준일 ${esc(S.rankDate)}</div></div></div>
+  <div class="grid g5">
+    <div class="card kpi"><span class="l">연재 작품</span><span class="v num">${fmt(ws.length)}</span><span class="s">요일 중복 포함 ${fmt(ws.reduce((s,w)=>s+w.days.length,0))}행</span></div>
+    <div class="card kpi"><span class="l">평균 관심수</span><span class="v num">${fmtK(mean(ints))}</span><span class="s">중앙값 ${fmtK(median(ints))}</span></div>
+    <div class="card kpi"><span class="l">평균 회차</span><span class="v num">${mean(eps).toFixed(0)}<small>화</small></span><span class="s">중앙값 ${median(eps)}화</span></div>
+    <div class="card kpi"><span class="l">회차 데이터</span><span class="v num">${fmtK(ws.reduce((s,w)=>s+w.eps.length,0))}</span><span class="s">무료 ${fmtK(ws.reduce((s,w)=>s+w.free.length,0))} · 미리보기 ${fmtK(ws.reduce((s,w)=>s+w.preview,0))}</span></div>
+    <div class="card kpi"><span class="l">최다 관심수</span><span class="v num">${fmtK(top[0]?.interest)}</span><span class="s">${esc(top[0]?.title)}</span></div>
+  </div>
+  <div class="lead mt"><b>KPI 기준선</b> — 중위 30~70% 구간 평균 유지율 <b>${pct(B[2].mean)}</b>(현수준) → 상위 10~30% 구간 평균 <b>${pct(B[1].mean)}</b>(목표), 차이 ${pp(B[1].mean-B[2].mean)} · 시트 데이터로 매번 다시 계산됩니다.</div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>순위구간별 평균 하락폭 <span class="tag">R1</span></h3><div class="desc">초반 20% 대비 후반 20% 회차 · 순위가 낮을수록 참여가 빨리 빠지고, 별점은 거의 그대로</div><div class="chart"><canvas id="cR1"></canvas></div>
+      <h3 class="mt" style="font-size:13px;margin-top:18px">요일 × 순위구간 중앙값 <small class="muted">(경보 기준 · n&lt;5는 구간 전체 값 사용)</small></h3>
+      <div class="tw"><table class="t"><thead><tr><th></th>${TIER_SHORT.map(t=>`<th class="r">${t}</th>`).join('')}</tr></thead><tbody>
+      ${DAYS.map(d=>`<tr><td><b>${d}</b></td>${TIERS.map((_,i)=>{ const v=S.bench.dayTier[d+'|'+i]||[]; return `<td class="r num ${v.length<5?'muted':''}">${v.length?pct(median(v),0):'—'}<small class="muted"> ${v.length}</small></td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><h3>순위구간 벤치마크 표</h3><div class="desc">요일별 순위 백분위 5구간 · 무료 ${S.cfg.min}화 이상 ${S.bench.total}작품</div>
+      <table class="t"><thead><tr><th>순위구간</th><th class="r">작품 수</th><th class="r">평균 유지율</th><th class="r">중앙값</th><th class="r">댓글 유지율</th></tr></thead><tbody>
+      ${B.map((b,i)=>`<tr><td>${TIERS[i]} ${i===2?'<span class="pill warn">현수준</span>':i===1?'<span class="pill good">목표</span>':''}</td><td class="r num">${b.n}</td><td class="r num"><b>${pct(b.mean)}</b></td><td class="r num">${pct(b.med)}</td><td class="r num muted">${pct(b.cMean)}</td></tr>`).join('')}</tbody></table>
+    <div class="noprint" style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line-2)"><h3>산식 설정</h3><div class="desc">바꾸면 모든 화면의 유지율 · 벤치마크 · 경보가 다시 계산됩니다</div>
+      <div class="grid g2" style="gap:10px">
+        <label class="field">유지율 산출 최소 무료 회차<select id="cfgMin">${[10,20,30].map(v=>`<option ${S.cfg.min==v?'selected':''}>${v}</option>`).join('')}</select></label>
+        <label class="field">런칭 · 최신 노이즈<select id="cfgTrim"><option value="0" ${!S.cfg.trim?'selected':''}>전 회차 사용</option><option value="1" ${S.cfg.trim?'selected':''}>100화 미만 앞뒤 5화 제외</option></select></label>
+      </div>
+      <div class="muted mt" style="font-size:12px;line-height:1.7">· 참여 유지율 = 후반 20% ÷ 초반 20% 회차 평균 별점 참여 수 (무료 회차 기준)<br>· 순위구간 = 요일별 순위 ÷ 해당 요일 노출 작품 수 → 10 / 30 / 70 / 90% 경계 · 다요일 연재는 가장 높은 순위 사용<br>· 경보: 유지율 &lt; 동일 요일·순위구간 중앙값 → 주의, −10%p 이하 또는 최근 구간 동시 하락 → 고위험</div></div>
+</div>
+  </div>
+  <div class="grid g3 mt">
+    <div class="card"><h3>요일별 평균 관심수</h3><div class="chart sm"><canvas id="cDayInt"></canvas></div></div>
+    <div class="card"><h3>요일별 작품 수 · 평균 회차</h3><div class="chart sm"><canvas id="cDayN"></canvas></div></div>
+    <div class="card"><h3>관심수 구간별 분포</h3><div class="chart sm"><canvas id="cDist"></canvas></div></div>
+  </div>
+  <div class="grid mt">
+    <div class="card"><h3>관심수 상위 10</h3><div class="tw"><table class="t"><thead><tr><th>#</th><th>웹툰명</th><th>요일</th><th class="r">회차</th><th class="r">관심수</th><th class="r">유지율</th></tr></thead><tbody>
+      ${top.slice(0,10).map((w,i)=>`<tr class="click" onclick="location.hash='#/work/${w.id}'"><td class="num">${i+1}</td><td><b>${esc(w.title)}</b></td><td>${w.days.join('·')}</td><td class="r num">${w.totalEp}</td><td class="r num">${fmt(w.interest)}</td><td class="r num">${pct(M(w.id).R.v)}</td></tr>`).join('')}</tbody></table></div></div>
+
+  </div>`;
+  const c = [css('--s1'),css('--s2'),css('--s3')];
+  chart('cR1', { type:'bar', data:{ labels:TIER_SHORT, datasets:[
+    { label:'별점 참여 수', data:B.map(b=>(1-b.mean)*100), backgroundColor:c[0], borderRadius:4, maxBarThickness:28 },
+    { label:'댓글 수', data:B.map(b=>(1-b.cMean)*100), backgroundColor:c[1], borderRadius:4, maxBarThickness:28 },
+    { label:'별점', data:B.map(b=>(1-b.sMean)*100), backgroundColor:c[2], borderRadius:4, maxBarThickness:28 } ] },
+    options:{ plugins:{ legend:{display:true,position:'top',align:'end',labels:{boxWidth:10,boxHeight:10}}, tooltip:{callbacks:{label:x=>`${x.dataset.label} 하락폭: ${x.parsed.y.toFixed(1)}%`}} }, scales:{ x:{grid:{display:false}}, y:{ beginAtZero:true, ticks:{callback:v=>v+'%'} } } } });
+  chart('cDayInt', { type:'bar', data:{ labels:DAYS, datasets:[{ data:dayRows.map(r=>r.int), backgroundColor:c[0], borderRadius:4, maxBarThickness:30 }] },
+    options:{ plugins:{tooltip:{callbacks:{label:x=>'평균 관심수 '+fmt(x.parsed.y)}}}, scales:{ x:{grid:{display:false}}, y:{ beginAtZero:true, ticks:{callback:v=>fmtK(v)} } } } });
+  chart('cDayN', { type:'bar', data:{ labels:DAYS, datasets:[{ label:'작품 수', data:dayRows.map(r=>r.n), backgroundColor:c[1], borderRadius:4, maxBarThickness:30 },
+    { type:'line', label:'평균 회차', data:dayRows.map(r=>r.ep), borderColor:c[2], backgroundColor:c[2], yAxisID:'y2', pointRadius:3 }] },
+    options:{ plugins:{legend:{display:true,position:'top',align:'end',labels:{boxWidth:10,boxHeight:10}}}, scales:{ x:{grid:{display:false}}, y:{beginAtZero:true}, y2:{position:'right',beginAtZero:true,grid:{display:false}} } } });
+  const bins = [[0,1e4,'1만 미만'],[1e4,5e4,'1~5만'],[5e4,1e5,'5~10만'],[1e5,3e5,'10~30만'],[3e5,1e6,'30~100만'],[1e6,Infinity,'100만+']];
+  chart('cDist', { type:'bar', data:{ labels:bins.map(b=>b[2]), datasets:[{ data:bins.map(b=>ints.filter(v=>v>=b[0]&&v<b[1]).length), backgroundColor:c[0], borderRadius:4, maxBarThickness:30 }] },
+    options:{ plugins:{tooltip:{callbacks:{label:x=>x.parsed.y+'작품'}}}, scales:{ x:{grid:{display:false}}, y:{beginAtZero:true} } } });
+  $('#cfgMin').onchange = e => { S.cfg.min=+e.target.value; store.set('cfg',S.cfg); computeAll(); renderMarket(); toast('산식을 다시 계산했습니다'); };
+  $('#cfgTrim').onchange = e => { S.cfg.trim=e.target.value==='1'; store.set('cfg',S.cfg); computeAll(); renderMarket(); toast('산식을 다시 계산했습니다'); };
+}
+function renderNotFound(){ $('#view').innerHTML = `<div class="empty">작품을 찾을 수 없습니다. 상단 검색으로 작품을 선택하세요.</div>`; }
+
+/* ════════════════════════════════════════════════════════════
+   라우터 · 부트
+   ════════════════════════════════════════════════════════════ */
+function route(){
+  if (!S.ready) return;
+  const [r='home', a, b] = location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
+  document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on', x.dataset.r===r));
+  document.querySelectorAll('#nav a[data-r]').forEach(x=>{ const k=x.dataset.r; if (['work','monitor','fandom','episodes'].includes(k)) x.href = `#/${k}/${curId()}`; });
+  if (!['work','monitor','fandom','episodes'].includes(r)) document.title = 'WEBTOON STATION · 독자 유지력 조기진단';
+  ({ home:renderHome, work:()=>renderWork(a), monitor:()=>renderMonitor(a,b), fandom:()=>renderFandom(a,b), episodes:()=>renderEpisodes(a,b), report:renderReport, market:renderMarket }[r] || renderHome)();
+  window.scrollTo({top:0});
+}
+function setStatus(state, text){ $('#dot').className = 'dot '+state; $('#status').textContent = text; }
+async function load(){
+  S.ready=false; S.works=new Map(); S.rank={}; S.rankMax={}; S.series=null; S.comments=null;
+  const jobs = [ ['detail','웹툰상세정보',exportURL(CFG.GID.detail)], ['episode','웹툰회차별데이터',exportURL(CFG.GID.episode)], ['rank','웹툰순위',exportURL(CFG.GID.rank)] ];
+  $('#view').innerHTML = `<div class="loading"><div style="font-weight:700;color:var(--ink)">Google Sheets에서 데이터를 불러오고 있습니다</div><div class="bars">${jobs.map(j=>`<div><div class="lb"><span>${j[1]}</span><span id="lb-${j[0]}">대기</span></div><div class="pb"><i id="pb-${j[0]}"></i></div></div>`).join('')}</div></div>`;
+  setStatus('load','데이터 불러오는 중');
+  const est = { detail:2.1e5, episode:3.4e6, rank:1.7e5 };
+  try{
+    const texts = await Promise.all(jobs.map(([k,,u]) => getText(u, got => { const p=$('#pb-'+k), l=$('#lb-'+k); if(p) p.style.width=Math.min(98,got/est[k]*100)+'%'; if(l) l.textContent=fmtK(got/1024)+' KB'; })
+      .then(t=>{ const p=$('#pb-'+k), l=$('#lb-'+k); if(p) p.style.width='100%'; if(l) l.textContent='완료'; return t; })));
+    buildDetail(parseCSV(texts[0])); buildEpisodes(parseCSV(texts[1])); buildRank(parseCSV(texts[2]));
+  }catch(e){
+    setStatus('err','불러오기 실패');
+    $('#view').innerHTML = `<div class="empty"><b>시트를 불러오지 못했습니다.</b> 시트가 '링크가 있는 모든 사용자 – 뷰어'로 공유되어 있는지 확인하세요. (${esc(e.message)})<div class="mt"><button class="btn pri" onclick="load()">다시 시도</button></div></div>`;
+    return;
   }
+  S.list = [...S.works.values()].filter(w=>w.title);
+  const sel = $('#rankDate'); sel.innerHTML = S.rankDates.map(d=>`<option ${d===S.rankDates[S.rankDates.length-1]?'selected':''}>${d}</option>`).join('');
+  S.rankDate = S.rankDates[S.rankDates.length-1];
+  const sc = store.get('cur', null); if (sc) S.cur = sc;
+  computeAll(); S.ready = true;
+  setStatus('ok', `${S.list.length}작품 · 수집 ${S.collected}`);
+  route();
+  // 백그라운드: 시리즈 · 댓글 (선택)
+  getText(gvizURL({ gid:CFG.GID.series, tq:"select C,D,F,L,M,O where L is not null and not C contains '단행본'" }))
+    .then(t=>{ buildSeries(parseCSV(t)); computeAll(); route(); }).catch(()=>{});
+  const cUrl = CFG.COMMENT_GID ? exportURL(CFG.COMMENT_GID) : gvizURL({ sheet:CFG.COMMENT_SHEET });
+  getText(cUrl).then(t=>{ if (buildComments(parseCSV(t))){ computeAll(); setStatus('ok', `${S.list.length}작품 · 댓글 ${fmtK(Object.values(S.comments).reduce((s,a)=>s+a.length,0))}건 연결`); route(); } }).catch(()=>{});
 }
-
-loadData();
+$('#rankDate').onchange = e => { S.rankDate = e.target.value; computeAll(); route(); toast(`순위 기준일 ${S.rankDate} 로 다시 계산했습니다`); };
+$('#reload').onclick = () => load();
+$('#theme').onclick = () => { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  document.documentElement.dataset.theme = cur==='dark'?'light':'dark'; store.set('theme', document.documentElement.dataset.theme); route(); };
+(() => { const t = store.get('theme', null); if (t) document.documentElement.dataset.theme = t; })();
+attachSuggest($('#q'), $('#sugg'), w => { const r = location.hash.replace(/^#\/?/,'').split('/')[0];
+  if (r==='fandom'){ const b = location.hash.split('/')[3]; location.hash = `#/fandom/${w.id}/${b||''}`; }
+  else location.hash = `#/${['monitor','episodes'].includes(r)?r:'work'}/${w.id}`; });
+window.addEventListener('hashchange', route);
+load();
 </script>
 </body>
 </html>
