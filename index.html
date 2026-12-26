@@ -303,6 +303,9 @@ const CFG = {
   // 선택: 회차별 댓글 탭 (없으면 F2·F3 댓글 지표는 '연결 대기' 상태로 표시)
   COMMENT_SHEET: '회차별댓글',
   COMMENT_GID: '',             // gid 를 알면 입력 (이름보다 우선)
+  // Supabase — URL·publishable 키가 있으면 시트 대신 Supabase 에서 읽음 (publishable 키는 공개용, 읽기 전용 권한)
+  SUPABASE_URL: 'https://wsrwqijlutxkxabncved.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_1NFZRIkfld89PafHCcSReg_m39PODRS',
   MIN_EPS: 20,                 // 유지율 산출 최소 무료 회차 수
   EDGE: 0.2,                   // 초반/후반 구간 비율
   TRIM_NOISE: false,           // 100화 미만 작품 앞뒤 5화 제외
@@ -412,7 +415,7 @@ function buildEpisodes(rows){
   for (const r of rows){
     const w = S.works.get(r['웹툰 ID']); if (!w) continue;
     const at = dayOf(r['수집시간']);
-    if (S.snaps.length > 1 && (at ? snapOf(at) : S.snaps[0]) !== S.snap) continue;
+    if (r.__snap ? r.__snap !== S.snap : (S.snaps.length > 1 && (at ? snapOf(at) : S.snaps[0]) !== S.snap)) continue;
     const n = toNum(r['회차 번호']), k = w.id+'|'+n;
     const sp = toNum(r['별점 참여 수']);
     const pub = r['연재일'] ? Date.parse(dayOf(r['연재일'])+'T00:00:00') : NaN, atT = Date.parse(String(r['수집시간']||'').replace(' ','T'));
@@ -434,7 +437,7 @@ function buildRank(rows){
   const dates = new Set(), lo = S.snap, hi = nextSnap(S.snap);
   for (const r of rows){
     const d=dayOf(r['수집 일자']), day=r['요일'], rank=toNum(r['순위']); if(!d||!day||!isFinite(rank)) continue;
-    if (S.snaps.length > 1 && !(d >= lo && d < hi)) continue;
+    if (r.__snap ? r.__snap !== S.snap : (S.snaps.length > 1 && !(d >= lo && d < hi))) continue;
     dates.add(d);
     const t = normTitle(cleanRankTitle(r['웹툰명']));
     (S.rank[d] ||= {})[t+'|'+day] = rank;
@@ -1617,8 +1620,48 @@ function route(){
   window.scrollTo({top:0});
 }
 function setStatus(state, text){ $('#dot').className = 'dot '+state; $('#status').textContent = text; }
+/* ── Supabase 읽기 (RPC 가 JSON 배열을 한 번에 반환) ── */
+async function sbRpc(fn, body){
+  const k = CFG.SUPABASE_KEY, hd = { apikey:k, 'Content-Type':'application/json' };
+  if (k.startsWith('eyJ')) hd.Authorization = 'Bearer '+k;
+  const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`, { method:'POST', headers:hd, body:JSON.stringify(body||{}) });
+  if (!r.ok) throw new Error(`Supabase ${fn} HTTP ${r.status}`);
+  return r.json();
+}
+const SB_DET = ['수집 일자','웹툰 ID','연재 요일','번호','웹툰 명','작가','요약내용','해시태그','관심수','회차'];
+const SB_EP  = ['웹툰 ID','회차 번호','관심수','좋아요 수','별점','별점 참여 수','댓글','수집시간','연재일'];
+const SB_RK  = ['수집 일자','웹툰명','요일','순위'];
+const SB_SR  = ['title','rating','genre','download_count','comment_count','episode_count','collected_at'];
+const sbObj = (cols, arr) => arr.map(a => { const o={}; cols.forEach((c,i)=>o[c] = a[i]==null ? '' : String(a[i])); return o; });
+async function ensureSnap(snap){
+  if (!CFG.SUPABASE_URL) return;
+  S.sbLoaded ||= new Set(); S.seriesBy ||= {};
+  if (S.sbLoaded.has(snap)) return;
+  setStatus('load', `${snap} 수집분 불러오는 중`);
+  const [ep, rk] = await Promise.all([ sbRpc('ws_episodes', { p_snapshot:snap }), sbRpc('ws_ranking', { p_snapshot:snap }) ]);
+  S.raw.ep.push(...sbObj(SB_EP, ep).map(o=>({ ...o, __snap:snap })));
+  S.raw.rank.push(...sbObj(SB_RK, rk).map(o=>({ ...o, __snap:snap })));
+  S.sbLoaded.add(snap);
+  sbRpc('ws_series', { p_snapshot:snap }).then(sr=>{ S.seriesBy[snap] = sbObj(SB_SR, sr); if (S.snap===snap){ S.seriesRows = S.seriesBy[snap]; buildSeries(S.seriesRows); computeAll(); route(); } }).catch(()=>{});
+}
+async function loadSupabase(){
+  $('#view').innerHTML = `<div class="loading"><div style="font-weight:700;color:var(--ink)">데이터베이스에서 데이터를 불러오고 있습니다</div></div>`;
+  setStatus('load','데이터 불러오는 중');
+  const snaps = (await sbRpc('ws_snapshots')).map(String).sort();
+  if (!snaps.length) throw new Error('적재된 수집분이 없습니다');
+  S.snaps = snaps; S.sbLoaded = new Set(); S.seriesBy = {};
+  S.raw = { detail: sbObj(SB_DET, await sbRpc('ws_detail', { p_snapshots:snaps })), ep:[], rank:[] };
+  await ensureSnap(snaps[snaps.length-1]);
+}
 async function load(){
-  S.ready=false; S.works=new Map(); S.rank={}; S.rankMax={}; S.series=null; S.comments=null;
+  S.ready=false; S.works=new Map(); S.rank={}; S.rankMax={}; S.series=null; S.comments=null; S.seriesRows=null;
+  if (CFG.SUPABASE_URL){
+    try { await loadSupabase(); }
+    catch(e){ setStatus('err','불러오기 실패'); $('#view').innerHTML = `<div class="empty"><b>데이터베이스를 불러오지 못했습니다.</b> (${esc(e.message)})<div class="mt"><button class="btn pri" onclick="load()">다시 시도</button></div></div>`; return; }
+    const sc = store.get('cur', null); if (sc) S.cur = sc;
+    applySnapshot(S.snaps[S.snaps.length-1]); S.ready = true; route();
+    return;
+  }
   const jobs = [ ['detail','웹툰상세정보',exportURL(CFG.GID.detail)], ['episode','웹툰회차별데이터',exportURL(CFG.GID.episode)], ['rank','웹툰순위',exportURL(CFG.GID.rank)] ];
   $('#view').innerHTML = `<div class="loading"><div style="font-weight:700;color:var(--ink)">Google Sheets에서 데이터를 불러오고 있습니다</div><div class="bars">${jobs.map(j=>`<div><div class="lb"><span>${j[1]}</span><span id="lb-${j[0]}">대기</span></div><div class="pb"><i id="pb-${j[0]}"></i></div></div>`).join('')}</div></div>`;
   setStatus('load','데이터 불러오는 중');
@@ -1650,6 +1693,7 @@ function applySnapshot(snap){
   S.snap = snap; S.prevSnap = S.snaps[S.snaps.indexOf(snap)-1] || null;
   S.works = new Map(); S.rank = {}; S.rankMax = {};
   buildDetail(S.raw.detail); buildEpisodes(S.raw.ep); buildRank(S.raw.rank);
+  if (CFG.SUPABASE_URL) S.seriesRows = (S.seriesBy||{})[snap] || null;
   if (S.seriesRows) buildSeries(S.seriesRows);
   S.list = [...S.works.values()].filter(w=>w.title);
   const sel = $('#rankDate'); sel.innerHTML = S.rankDates.map(d=>`<option ${d===S.rankDates[S.rankDates.length-1]?'selected':''}>${d}</option>`).join('');
@@ -1660,7 +1704,7 @@ function applySnapshot(snap){
   computeAll();
   setStatus('ok', `${S.list.length}작품 · 수집 ${S.collected}${S.snaps.length>1?` (${S.snaps.length}회 누적)`:''}`);
 }
-$('#snapSel').onchange = e => { applySnapshot(e.target.value); route(); toast(`${e.target.value} 수집분으로 전환했습니다`); };
+$('#snapSel').onchange = async e => { const s = e.target.value; try { await ensureSnap(s); } catch(err){ toast('수집분을 불러오지 못했습니다'); return; } applySnapshot(s); route(); toast(`${s} 수집분으로 전환했습니다`); };
 $('#rankDate').onchange = e => { S.rankDate = e.target.value; computeAll(); route(); toast(`순위 기준일 ${S.rankDate} 로 다시 계산했습니다`); };
 $('#reload').onclick = () => load();
 $('#theme').onclick = () => { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
