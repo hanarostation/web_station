@@ -7,6 +7,9 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jstat/1.9.6/jstat.min.js"></script>
 <style>
 :root{
   --ink:#1E2246; --ink-2:#5B6178; --ink-3:#8A90A6;
@@ -17,7 +20,7 @@
   --warn:#E0952B; --warn-soft:#FDF1DF;
   --good:#13A89E; --good-soft:#DDF4F1;
   --b-shade:rgba(61,76,181,.08); --l-shade:rgba(229,72,77,.08);
-  --s1:#3D4CB5; --s2:#13A89E; --s3:#E0952B; --s4:#E5484D; --s5:#8A90A6;
+  --s1:#3D4CB5; --s2:#13A89E; --s3:#E0952B; --s4:#E5484D; --s5:#8A90A6; --s6:#8B5CF6;
   --shadow:0 1px 2px rgba(30,34,70,.06),0 2px 8px rgba(30,34,70,.04);
   --r:12px;
 }
@@ -31,7 +34,7 @@
     --warn:#F2B35A; --warn-soft:#3B3020;
     --good:#3CCFC3; --good-soft:#173A3C;
     --b-shade:rgba(140,151,242,.10); --l-shade:rgba(255,107,112,.10);
-    --s1:#8C97F2; --s2:#3CCFC3; --s3:#F2B35A; --s4:#FF6B70; --s5:#767C95;
+    --s1:#8C97F2; --s2:#3CCFC3; --s3:#F2B35A; --s4:#FF6B70; --s5:#767C95; --s6:#B794F6;
     --shadow:none;
   }
 }
@@ -44,7 +47,7 @@
   --warn:#F2B35A; --warn-soft:#3B3020;
   --good:#3CCFC3; --good-soft:#173A3C;
   --b-shade:rgba(140,151,242,.10); --l-shade:rgba(255,107,112,.10);
-  --s1:#8C97F2; --s2:#3CCFC3; --s3:#F2B35A; --s4:#FF6B70; --s5:#767C95;
+  --s1:#8C97F2; --s2:#3CCFC3; --s3:#F2B35A; --s4:#FF6B70; --s5:#767C95; --s6:#B794F6;
   --shadow:none;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -171,7 +174,8 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 .sim .s small{color:var(--ink-3);font-size:11px}
 
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
-.seg button{border:0;background:transparent;padding:6px 11px;font-size:12px;cursor:pointer;color:var(--ink-2)}
+.seg button{border:0;background:transparent;padding:6px 11px;font-size:12px;cursor:pointer;color:var(--ink-2);white-space:nowrap}
+.seg{flex-wrap:wrap;max-width:100%}
 .seg button.on{background:var(--pri-soft);color:var(--pri);font-weight:700}
 
 .queue{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto}
@@ -195,6 +199,11 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 .vs .a{text-align:right;font-weight:800;font-size:20px;color:var(--s1)}
 .vs .b{font-weight:800;font-size:20px;color:var(--s2)}
 .vs .x{font-size:11px;color:var(--ink-3)}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:12px;color:var(--ink-3)}
+.chipbtn i{width:10px;height:10px;border-radius:3px;background:var(--line)}
+.chipbtn.on{color:var(--ink);border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--panel));font-weight:600}
+.chipbtn.on i{background:var(--c)}
+.dotc{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 
@@ -244,6 +253,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
       <a href="#/monitor" data-r="monitor"><span class="k">F2</span>72h 모니터</a>
       <a href="#/fandom" data-r="fandom"><span class="k">F3</span>팬덤 구조</a>
       <a href="#/episodes" data-r="episodes"><span class="k">F4</span>회차 진단</a>
+      <a href="#/analysis" data-r="analysis"><span class="k">F5</span>반응 분석</a>
       <a href="#/report" data-r="report"><span class="k">06</span>주간 리포트</a>
       <div class="sep"></div>
       <a href="#/market" data-r="market"><span class="k">MK</span>시장 · 벤치마크</a>
@@ -260,6 +270,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
       <div class="sp"></div>
       <div class="meta">
         <span><span class="dot load" id="dot"></span> <span id="status">데이터 불러오는 중</span></span>
+        <label style="display:none">수집 기준 <select id="snapSel"></select></label>
         <label>순위 기준일 <select id="rankDate"></select></label>
         <button class="iconbtn" id="reload" title="시트 다시 불러오기">↻</button>
         <button class="iconbtn" id="theme" title="라이트/다크 전환">◐</button>
@@ -360,14 +371,23 @@ const S = {
   works: new Map(), list: [], rankDates: [], rank: {}, rankMax: {},
   series: null, comments: null, commentState: 'idle',
   rankDate: null, m: new Map(), bench: null, collected: '',
+  raw: null, snaps: [], snap: null, prevSnap: null, prevInterest: {}, seriesRows: null,
   watch: store.get('watch', CFG.DEFAULT_WATCH),
   actions: store.get('actions', []),
   cfg: Object.assign({min:CFG.MIN_EPS, trim:CFG.TRIM_NOISE}, store.get('cfg', {}))
 };
 
+/* ── 수집 시점(스냅샷) — 같은 탭에 월별 수집분이 누적되므로 '수집 일자'로 구분 ── */
+const dayOf = v => String(v||'').trim().slice(0,10);
+function snapOf(d){ let s=null; for (const x of S.snaps) if (x<=d) s=x; return s || S.snaps[0]; }
+function nextSnap(x){ return S.snaps[S.snaps.indexOf(x)+1] || '9999-99-99'; }
 function buildDetail(rows){
+  S.prevInterest = {};
   for (const r of rows){
     const id = r['웹툰 ID']; if (!id) continue;
+    const d = dayOf(r['수집 일자']);
+    if (d === S.prevSnap) { const v=toNum(r['관심수']); if (isFinite(v)) S.prevInterest[id]=v; }
+    if (d !== S.snap) continue;
     let w = S.works.get(id);
     if (!w){
       w = { id, title:r['웹툰 명'], author:r['작가'], summary:r['요약내용'],
@@ -377,27 +397,37 @@ function buildDetail(rows){
     }
     if (r['연재 요일'] && !w.days.includes(r['연재 요일'])) w.days.push(r['연재 요일']);
     w.listNo[r['연재 요일']] = toNum(r['번호']);
-    if (r['수집 일자']) S.collected = r['수집 일자'];
   }
+  S.collected = S.snap;
 }
 function buildEpisodes(rows){
+  const seen = {};
   for (const r of rows){
     const w = S.works.get(r['웹툰 ID']); if (!w) continue;
+    const at = dayOf(r['수집시간']);
+    if (S.snaps.length > 1 && (at ? snapOf(at) : S.snaps[0]) !== S.snap) continue;
+    const n = toNum(r['회차 번호']), k = w.id+'|'+n;
     const sp = toNum(r['별점 참여 수']);
-    w.eps.push({ n:toNum(r['회차 번호']), interest:toNum(r['관심수']), like:toNum(r['좋아요 수']),
-                 star:toNum(r['별점']), sp, cm:toNum(r['댓글']), free: isFinite(sp), at:r['수집시간'] });
+    const pub = r['연재일'] ? Date.parse(dayOf(r['연재일'])+'T00:00:00') : NaN, atT = Date.parse(String(r['수집시간']||'').replace(' ','T'));
+    const e = { n, interest:toNum(r['관심수']), like:toNum(r['좋아요 수']),
+                star:toNum(r['별점']), sp, cm:toNum(r['댓글']), free: isFinite(sp), at:r['수집시간'],
+                pub, age: isFinite(pub)&&isFinite(atT) ? Math.max(0, Math.floor((atT-pub)/864e5)) : NaN };
+    if (seen[k]) { Object.assign(seen[k], e); continue; }       // 같은 시점 재수집분은 마지막 값
+    seen[k] = e; w.eps.push(e);
   }
   for (const w of S.works.values()){
     w.eps.sort((a,b)=>a.n-b.n);
     w.free = w.eps.filter(e=>e.free);
     w.preview = w.eps.length - w.free.length;   // 지표가 비어 있는 최신 회차 = 유료 미리보기 회차
     if (!isFinite(w.interest) && w.free.length) w.interest = w.free[w.free.length-1].interest;
+    const pv = S.prevInterest[w.id]; w.interestDelta = isFinite(pv) && isFinite(w.interest) ? w.interest - pv : NaN;
   }
 }
 function buildRank(rows){
-  const dates = new Set();
+  const dates = new Set(), lo = S.snap, hi = nextSnap(S.snap);
   for (const r of rows){
-    const d=r['수집 일자'], day=r['요일'], rank=toNum(r['순위']); if(!d||!day||!isFinite(rank)) continue;
+    const d=dayOf(r['수집 일자']), day=r['요일'], rank=toNum(r['순위']); if(!d||!day||!isFinite(rank)) continue;
+    if (S.snaps.length > 1 && !(d >= lo && d < hi)) continue;
     dates.add(d);
     const t = normTitle(cleanRankTitle(r['웹툰명']));
     (S.rank[d] ||= {})[t+'|'+day] = rank;
@@ -410,9 +440,12 @@ function buildSeries(rows){
   for (const r of rows){
     const t = r.title || r['웹툰 명']; if(!t || /단행본/.test(t)) continue;
     const k = normTitle(t), dl = toNum(r.download_count ?? r['다운로드 수']);
-    const o = { title:t, rating:toNum(r.rating ?? r['평점']), genre:r.genre || r['장르'] || '', dl,
+    const ca = dayOf(r.collected_at);
+    if (S.snaps.length > 1 && ca && !(ca >= S.snap && ca < nextSnap(S.snap))) continue;   // 다른 시점 수집분 제외
+    if (S.snaps.length > 1 && !ca && S.snap !== S.snaps[0]) { if (idx[k] && idx[k].ca) continue; }
+    const o = { ca, title:t, rating:toNum(r.rating ?? r['평점']), genre:r.genre || r['장르'] || '', dl,
                 cm:toNum(r.comment_count ?? r['댓글 수']), ep:toNum(r.episode_count ?? r['회차 수']) };
-    if (!idx[k] || (o.dl||0) > (idx[k].dl||0)) idx[k] = o;
+    if (!idx[k] || (o.ca && !idx[k].ca) || ((!!o.ca === !!idx[k].ca) && (o.dl||0) > (idx[k].dl||0))) idx[k] = o;
   }
   S.series = idx;
   for (const w of S.works.values()) w.series = idx[normTitle(w.title)] || null;
@@ -620,8 +653,9 @@ const shadePlugin = { id:'shade', beforeDatasetsDraw(c, args, o){
   if (!o || !o.ranges) return; const {ctx, chartArea:a, scales:{x}} = c;
   for (const r of o.ranges){
     const x0 = x.getPixelForValue(r.from) - (x.width/(x.max-x.min+1))/2, x1 = x.getPixelForValue(r.to) + (x.width/(x.max-x.min+1))/2;
-    ctx.save(); ctx.fillStyle = r.color; ctx.fillRect(Math.max(a.left,x0), a.top, Math.min(a.right,x1)-Math.max(a.left,x0), a.bottom-a.top);
-    if (r.label){ ctx.fillStyle = css('--ink-3'); ctx.font = '600 10px '+Chart.defaults.font.family; ctx.fillText(r.label, Math.max(a.left,x0)+6, a.top+12); }
+    const L = Math.max(a.left,x0), Rr = Math.min(a.right,x1); if (Rr <= L) continue;
+    ctx.save(); ctx.fillStyle = r.color; ctx.fillRect(L, a.top, Rr-L, a.bottom-a.top);
+    if (r.label){ ctx.fillStyle = css('--ink-3'); ctx.font = '600 10px '+Chart.defaults.font.family; ctx.fillText(r.label, L+6, a.top+12); }
     ctx.restore();
   } } };
 Chart.register(shadePlugin);
@@ -754,7 +788,7 @@ function renderWork(id){
   <div class="ph"><div><div class="crumb">SCR-02 · F1 벤치마크 진단</div><h1>작품 진단</h1></div>${workSwitcher('work', id)}</div>
   <div class="card"><div class="whead"><div><h2>${esc(w.title)}</h2><div class="muted">${esc(w.author)}${w.series?.genre?` · 시리즈 장르 ${esc(w.series.genre)}`:''}</div>
     <div class="chips"><span class="chip">${rankLabel(m)}${m.ri?` / ${m.ri.n}작품`:''}</span>${m.tier!=null?`<span class="chip">${TIERS[m.tier]}</span>`:''}
-      <span class="chip">무료 ${w.free.length}화 · 미리보기 ${w.preview}화</span><span class="chip">관심 ${fmt(w.interest)}</span>
+      <span class="chip">무료 ${w.free.length}화 · 미리보기 ${w.preview}화</span><span class="chip">관심 ${fmt(w.interest)}${isFinite(w.interestDelta)?` <b class="${w.interestDelta>=0?'up':'down'}">${w.interestDelta>=0?'+':'−'}${fmt(Math.abs(w.interestDelta))}</b> <small class="muted">${esc(S.prevSnap)} 대비</small>`:''}</span>
       ${w.tags.slice(0,6).map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div></div>
     <div class="row">${watchBtn(id)}<a class="btn sm noprint" href="#/episodes/${id}">회차 진단 →</a></div></div></div>
   <div class="grid g3 mt">
@@ -769,9 +803,9 @@ function renderWork(id){
         : '<div class="empty mt">순위가 수집되지 않아 동일 순위권 비교를 할 수 없습니다.</div>'}`
       : `<div class="empty">무료 회차 ${m.R.n}화 — 최소 ${S.cfg.min}화 이상일 때 산출합니다.</div>`}
     </div>
-    <div class="card span2"><div class="row"><div><h3>회차별 반응 추이</h3><div class="desc">음영 = 초반 20% · 후반 20% 구간 · 최신 ${w.preview}화는 유료 미리보기로 지표 미집계</div></div><div class="sp"></div>
-      <div class="seg" id="mseg">${Object.entries(METRICS).map(([k,v])=>`<button data-k="${k}" class="${workMetric===k?'on':''}">${v[0]}</button>`).join('')}</div></div>
-      <div class="chart"><canvas id="cTrend"></canvas></div></div>
+    <div class="card span2"><div class="row"><div><h3>회차별 반응 Overlay <span class="tag">다중 Y축</span></h3><div class="desc">음영 = 초반/후반 20% · 최신 ${w.preview}화는 유료 미리보기로 지표 미집계 · 드래그로 구간 확대</div></div><div class="sp"></div><a class="btn sm noprint" href="#/analysis/${id}">반응 분석 · 통계 →</a></div>
+      ${overlayControls(id, true)}
+      <div class="chart" style="height:340px"><canvas id="cTrend"></canvas></div><div id="wSel" class="mt" style="font-size:12px"></div></div>
   </div>
   <div class="grid g2 mt">
     <div class="card"><h3>지표 비교 · 같은 순위구간 평균</h3><div class="desc">${m.tier!=null?esc(TIERS[m.tier])+' '+tierIds.length+'작품 평균':'순위구간 없음'}</div>
@@ -786,8 +820,9 @@ function renderWork(id){
         <div class="num" style="text-align:right"><b>${pct(s.m.R.v)}</b><br>${gapPill(s.m)}</div>
         <a class="btn sm" href="#/fandom/${id}/${s.o.id}">나란히 비교</a></div>`).join('')}</div></div>
   </div>`;
-  document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{ workMetric=b.dataset.k; renderWork(id); });
-  drawTrend('cTrend', w, m, workMetric);
+  { let ov=null; const onRange=(E,r)=>{ const el=$('#wSel'); if(el) el.innerHTML = r ? `<b>${E[r[0]].n}~${E[r[1]].n}화</b> 선택 · ${AM_KEYS.filter(k=>A.on[k]).map(k=>`${AM[k].label} 중앙값 <b>${AM[k].fmt(median(E.slice(r[0],r[1]+1).map(e=>mval(e,k)).filter(isFinite)))}</b>`).join(' · ')} <a href="#/analysis/${id}">구간 검정 →</a>` : ''; };
+    A.range=null; ov = drawOverlay('cTrend', w, { onRange }); if (ov) ov.onRange = onRange;
+    bindOverlay(()=>renderWork(id), ()=>ov); }
 }
 function drawTrend(cid, w, m, k, flags, onClick){
   const a = w.free; const labels = a.map(e=>e.n);
@@ -1096,15 +1131,459 @@ function renderMarket(){
 function renderNotFound(){ $('#view').innerHTML = `<div class="empty">작품을 찾을 수 없습니다. 상단 검색으로 작품을 선택하세요.</div>`; }
 
 /* ════════════════════════════════════════════════════════════
+   F5 반응 분석 — Overlay 다중 Y축 · 시계열 모델 · 가설검정
+   ════════════════════════════════════════════════════════════ */
+const AM = {   // 분석 지표
+  sp:   { label:'별점 참여 수', color:'--s1', fmt:v=>fmt(v) },
+  cm:   { label:'댓글 수',     color:'--s2', fmt:v=>fmt(v) },
+  like: { label:'좋아요 수',   color:'--s3', fmt:v=>fmt(v) },
+  star: { label:'별점',        color:'--s4', fmt:v=>isFinite(v)?v.toFixed(2):'—' },
+  eng:  { label:'댓글참여도',  color:'--s6', fmt:v=>isFinite(v)?(v*100).toFixed(1)+'%':'—' },
+};
+const AM_KEYS = Object.keys(AM);
+const mval = (e,k) => k==='eng' ? (e.sp>0 ? e.cm/e.sp : NaN) : e[k];
+const MATURE_DAYS = 14;
+const A = { on: store.get('ov_on', {sp:true, cm:true, like:true, star:false, eng:false}), xmode:'ep', index:false, range:null, sel:null, metric:'sp' };
+
+/* ── 통계 함수 ── */
+const ST = {
+  ok: () => typeof jStat !== 'undefined',
+  sd(a){ const m=mean(a); return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/Math.max(1,a.length-1)); },
+  ranks(a){ const idx=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]); const r=new Array(a.length); const ties=[];
+    for (let i=0;i<idx.length;){ let j=i; while(j+1<idx.length && idx[j+1][0]===idx[i][0]) j++; const rk=(i+j)/2+1; for(let k=i;k<=j;k++) r[idx[k][1]]=rk; if (j>i) ties.push(j-i+1); i=j+1; }
+    return {r, ties}; },
+  normP(z){ return 2*(1-jStat.normal.cdf(Math.abs(z),0,1)); },
+  welch(a,b){ const n1=a.length,n2=b.length; if(n1<2||n2<2) return null; const m1=mean(a),m2=mean(b),v1=ST.sd(a)**2,v2=ST.sd(b)**2;
+    const se=Math.sqrt(v1/n1+v2/n2); const t=(m2-m1)/se; const df=(v1/n1+v2/n2)**2/((v1/n1)**2/(n1-1)+(v2/n2)**2/(n2-1));
+    const p=2*(1-jStat.studentt.cdf(Math.abs(t),df)); const q=jStat.studentt.inv(0.975,df);
+    const sp=Math.sqrt(((n1-1)*v1+(n2-1)*v2)/(n1+n2-2)); return { t, df, p, diff:m2-m1, lo:m2-m1-q*se, hi:m2-m1+q*se, d:(m2-m1)/sp }; },
+  mwu(a,b){ const n1=a.length,n2=b.length; if(n1<3||n2<3) return null; const {r,ties}=ST.ranks([...a,...b]); const R1=r.slice(0,n1).reduce((s,v)=>s+v,0);
+    const U1=R1-n1*(n1+1)/2, U2=n1*n2-U1, N=n1+n2; const tc=ties.reduce((s,t)=>s+t**3-t,0);
+    const sd=Math.sqrt(n1*n2/12*((N+1)-tc/(N*(N-1)))); const z=(U2-n1*n2/2 - Math.sign(U2-n1*n2/2)*0.5)/sd;
+    return { U:Math.min(U1,U2), z, p:ST.normP(z), r:(U2-U1)/(n1*n2) }; },          // r>0 : b 가 더 큼
+  kruskal(groups){ const gs=groups.filter(g=>g.length>=3); if (gs.length<2) return null; const all=gs.flat(), N=all.length; const {r,ties}=ST.ranks(all);
+    let o=0, H=0; for (const g of gs){ const R=r.slice(o,o+g.length).reduce((s,v)=>s+v,0); H+=R*R/g.length; o+=g.length; }
+    H=12/(N*(N+1))*H-3*(N+1); const tc=ties.reduce((s,t)=>s+t**3-t,0); H/= (1-tc/(N**3-N)) || 1;
+    const df=gs.length-1; return { H, df, p:1-jStat.chisquare.cdf(H,df), eps2:H/(N-1), k:gs.length, N }; },
+  spearman(x,y){ const n=x.length; if(n<5) return null; const rx=ST.ranks(x).r, ry=ST.ranks(y).r; const rho=corr(rx,ry); const t=rho*Math.sqrt((n-2)/Math.max(1e-12,1-rho*rho));
+    return { rho, p:2*(1-jStat.studentt.cdf(Math.abs(t),n-2)), n }; },
+  mannKendall(y){ const n=y.length; if(n<8) return null; let S=0; const sl=[];
+    for(let i=0;i<n-1;i++) for(let j=i+1;j<n;j++){ S+=Math.sign(y[j]-y[i]); sl.push((y[j]-y[i])/(j-i)); }
+    const {ties}=ST.ranks(y); const v=(n*(n-1)*(2*n+5)-ties.reduce((s,t)=>s+t*(t-1)*(2*t+5),0))/18;
+    const z=S>0?(S-1)/Math.sqrt(v):S<0?(S+1)/Math.sqrt(v):0; return { S, z, p:ST.normP(z), tau:S/(n*(n-1)/2), sen:median(sl) }; },
+  ols(x,y){ const n=x.length; if(n<4) return null; const mx=mean(x),my=mean(y); let sxx=0,sxy=0; for(let i=0;i<n;i++){ sxx+=(x[i]-mx)**2; sxy+=(x[i]-mx)*(y[i]-my); }
+    const b=sxy/sxx, a=my-b*mx; const res=y.map((v,i)=>v-(a+b*x[i])); const sse=res.reduce((s,v)=>s+v*v,0); const se=Math.sqrt(sse/(n-2)/sxx);
+    const sst=y.reduce((s,v)=>s+(v-my)**2,0); const t=b/se, q=jStat.studentt.inv(0.975,n-2);
+    return { a, b, se, t, p:2*(1-jStat.studentt.cdf(Math.abs(t),n-2)), lo:b-q*se, hi:b+q*se, r2:1-sse/sst, res }; },
+  holtFit(y, al, be, ph){ let l=mean(y.slice(0,Math.min(3,y.length))), b=0; const fit=[l]; let sse=0;
+    for (let t=1;t<y.length;t++){ const f=l+ph*b; fit.push(f); sse+=(y[t]-f)**2; const l2=al*y[t]+(1-al)*(l+ph*b); b=be*(l2-l)+(1-be)*ph*b; l=l2; }
+    return { l, b, fit, sse }; },
+  holt(y){ let best=null; for (const al of [.1,.2,.3,.4,.5,.6,.7,.8,.9]) for (const be of [.01,.05,.1,.2,.3]) for (const ph of [.8,.9,.95,.98,1]){
+      const f=ST.holtFit(y,al,be,ph); if(!best||f.sse<best.sse) best={...f,al,be,ph}; }
+    const res=y.slice(1).map((v,i)=>v-best.fit[i+1]); best.sd=ST.sd(res); best.res=res;
+    best.fc = h => { const out=[]; let s=0; for (let k=1;k<=h;k++){ s+=best.ph**k; out.push(best.l+s*best.b); } return out; };
+    return best; },
+  changepoints(y, minSeg=5, maxCp=3){ const n=y.length; if (n<2*minSeg) return [];
+    const v=ST.sd(y)**2||1e-9, pen=2*v*Math.log(n); const cps=[];
+    const cost=(i,j)=>{ const s=y.slice(i,j), m=mean(s); return s.reduce((a,x)=>a+(x-m)**2,0); };
+    const split=(i,j)=>{ if (cps.length>=maxCp || j-i<2*minSeg) return; let bk=-1, bg=0; const c0=cost(i,j);
+      for (let k=i+minSeg;k<=j-minSeg;k++){ const g=c0-cost(i,k)-cost(k,j); if (g>bg){ bg=g; bk=k; } }
+      if (bk>0 && bg>pen){ cps.push(bk); split(i,bk); split(bk,j); } };
+    split(0,n); return cps.sort((a,b)=>a-b); },
+  acf(y, k){ const m=mean(y), d=y.reduce((s,v)=>s+(v-m)**2,0); return Array.from({length:k},(_,l)=>{ let s=0; for(let t=l+1;t<y.length;t++) s+=(y[t]-m)*(y[t-l-1]-m); return s/d; }); },
+  ljung(res, h){ const n=res.length; if (n<h+5) return null; const r=ST.acf(res,h); const Q=n*(n+2)*r.reduce((s,v,i)=>s+v*v/(n-i-1),0); return { Q, h, p:1-jStat.chisquare.cdf(Q,h) }; },
+  bonf(p, m){ return Math.min(1, p*m); },
+};
+const pfmt = p => !isFinite(p) ? '—' : p<0.001 ? '<0.001' : p.toFixed(3);
+const sig = (p, a=0.05) => isFinite(p) && p<a;
+const sigPill = (p, m=1) => { const q=ST.bonf(p,m); return !isFinite(p)?'<span class="pill mute">—</span>' : q<0.01?'<span class="pill bad">매우 유의</span>' : q<0.05?'<span class="pill warn">유의</span>':'<span class="pill mute">유의하지 않음</span>'; };
+const effWord = r => { const a=Math.abs(r); return a>=0.5?'큰':a>=0.3?'중간':a>=0.1?'작은':'거의 없는'; };
+
+/* ── 분석용 시계열 ── */
+function epSeries(w){
+  return w.free.map((e,i)=>({ ...e, i, eng:e.sp>0?e.cm/e.sp:NaN, mature: !isFinite(e.age) || e.age>=MATURE_DAYS }));
+}
+function pubLabel(e){ return isFinite(e.pub) ? new Date(e.pub).toISOString().slice(2,10).replace(/-/g,'.') : e.n+'화'; }
+
+/* ── 시계열 모델 ── */
+function tsModel(w, k){
+  if (!ST.ok()) return { err:'통계 라이브러리를 불러오지 못했습니다' };
+  const all = epSeries(w).filter(e=>isFinite(mval(e,k)) && (k==='star' || mval(e,k)>0));
+  const fitE = all.filter(e=>e.mature);
+  if (fitE.length < 12) return { err:`분석 가능한 성숙 회차가 ${fitE.length}화뿐입니다 (12화 이상 필요)` };
+  const useLog = k!=='star' && k!=='eng';
+  const tf = v => useLog ? Math.log(v) : v, inv = v => useLog ? Math.exp(v) : v;
+  const y = fitE.map(e=>tf(mval(e,k)));
+  const hasDate = fitE.every(e=>isFinite(e.pub));
+  const x = hasDate ? fitE.map(e=>(e.pub-fitE[0].pub)/864e5/7) : fitE.map((e,i)=>i);
+  const lin = ST.ols(x, y);
+  const mk = ST.mannKendall(y);
+  const holt = ST.holt(y);
+  const H = 8;
+  const fcHolt = holt.fc(H).map((v,h)=>({ h:h+1, mid:inv(v), lo80:inv(v-1.2816*holt.sd*Math.sqrt(h+1)), hi80:inv(v+1.2816*holt.sd*Math.sqrt(h+1)), lo95:inv(v-1.96*holt.sd*Math.sqrt(h+1)), hi95:inv(v+1.96*holt.sd*Math.sqrt(h+1)) }));
+  const step = median(x.slice(1).map((v,i)=>v-x[i])) || 1, mx = mean(x), sxx = x.reduce((s,v)=>s+(v-mx)**2,0), sdL = ST.sd(lin.res);
+  const fcLin = Array.from({length:H},(_,i)=>{ const xf = x[x.length-1]+step*(i+1), v = lin.a+lin.b*xf, se = sdL*Math.sqrt(1+1/x.length+(xf-mx)**2/sxx);
+    return { h:i+1, mid:inv(v), lo80:inv(v-1.2816*se), hi80:inv(v+1.2816*se), lo95:inv(v-1.96*se), hi95:inv(v+1.96*se) }; });
+  // 백테스트 (마지막 20%)
+  const nt = Math.max(4, Math.floor(y.length*0.2)), tr = y.slice(0,-nt), te = y.slice(-nt);
+  const hb = ST.holt(tr), hf = hb.fc(nt);
+  const lb = ST.ols(x.slice(0,-nt), tr); const lf = x.slice(-nt).map(v=>lb.a+lb.b*v);
+  const mape = f => mean(te.map((v,i)=>Math.abs(inv(f[i])-inv(v))/Math.abs(inv(v))));
+  const bt = { n:nt, holt:mape(hf), lin:mape(lf), naive:mape(te.map(()=>tr[tr.length-1])) };
+  const model = bt.lin < bt.holt ? 'lin' : 'holt', fc = model==='lin' ? fcLin : fcHolt;
+  const fitLine = model==='lin' ? x.map(v=>lin.a+lin.b*v) : holt.fit;
+  const modelName = model==='lin' ? '로그 선형 추세' : 'Holt 감쇠 추세';
+  const cpsI = ST.changepoints(y);
+  const cps = cpsI.map(ci=>{ const prevStart = cpsI.filter(c=>c<ci).pop() ?? 0; const nextEnd = cpsI.find(c=>c>ci) ?? y.length;
+    const a=mean(y.slice(prevStart,ci)), b=mean(y.slice(ci,nextEnd)); return { idx:ci, n:fitE[ci].n, pub:fitE[ci].pub, chg: useLog ? Math.exp(b-a)-1 : b-a }; });
+  const lj = ST.ljung(holt.res, Math.min(8, Math.floor(holt.res.length/4)));
+  const weekly = useLog && hasDate ? Math.exp(lin.b)-1 : NaN;
+  const half = useLog && lin.b<0 ? Math.log(0.5)/lin.b : NaN;     // 단위: 주(날짜) 또는 회차
+  return { k, useLog, hasDate, fitE, all, recent: all.filter(e=>!e.mature), lin, mk, holt, fc, fcHolt, fcLin, model, modelName, fitLine, bt, cps, lj, weekly, half, inv, x };
+}
+function tsSummary(w, R){
+  const L = AM[R.k].label, unit = R.hasDate ? '주' : '회차', out = [];
+  if (R.useLog){
+    const per = Math.exp(R.lin.b)-1, lo = Math.exp(R.lin.lo)-1, hi = Math.exp(R.lin.hi)-1;
+    out.push({ h:'추세', t:`${L}는 ${unit}당 평균 <b>${(per*100).toFixed(2)}%</b> ${per<0?'감소':'증가'}합니다 (95% 신뢰구간 ${(lo*100).toFixed(2)}% ~ ${(hi*100).toFixed(2)}%, R² ${R.lin.r2.toFixed(2)}).`
+      + (isFinite(R.half) ? ` 이 속도면 반응이 절반이 되는 데 약 <b>${R.half.toFixed(0)}${unit}</b> 걸립니다.` : '') });
+  } else out.push({ h:'추세', t:`${L}는 ${unit}당 ${R.lin.b>=0?'+':''}${(R.k==='eng'?R.lin.b*100:R.lin.b).toFixed(R.k==='eng'?3:4)}${R.k==='eng'?'%p':''}씩 변합니다 (R² ${R.lin.r2.toFixed(2)}).` });
+  out.push({ h:'추세 유의성', t:`Mann-Kendall 검정 p=${pfmt(R.mk.p)} (τ=${R.mk.tau.toFixed(2)}) → ${sig(R.mk.p)?`${R.mk.tau<0?'우하향':'우상향'} 추세가 우연이 아니라고 볼 근거가 있습니다.`:'뚜렷한 단조 추세가 있다고 보기 어렵습니다.'}` });
+  const f8 = R.fc[R.fc.length-1], f1 = R.fc[0];
+  out.push({ h:'예측', t:`(${R.modelName}, 백테스트 기준 선택) 다음 회차 ${AM[R.k].fmt(f1.mid)} (80% 구간 ${AM[R.k].fmt(f1.lo80)}~${AM[R.k].fmt(f1.hi80)}), 8화 뒤 ${AM[R.k].fmt(f8.mid)} (80% 구간 ${AM[R.k].fmt(f8.lo80)}~${AM[R.k].fmt(f8.hi80)}) 수준으로 예상됩니다.` });
+  const best = Object.entries({ 'Holt 지수평활':R.bt.holt, '선형 추세':R.bt.lin, '직전값 유지':R.bt.naive }).sort((a,b)=>a[1]-b[1])[0];
+  out.push({ h:'예측 정확도', t:`마지막 ${R.bt.n}화를 가리고 맞춰 본 결과 평균 오차(MAPE) Holt ${(R.bt.holt*100).toFixed(1)}% · 선형 ${(R.bt.lin*100).toFixed(1)}% · 직전값 ${(R.bt.naive*100).toFixed(1)}% → <b>${best[0]}</b>이 가장 정확했습니다.` });
+  if (R.cps.length) out.push({ h:'구조 변화', t:R.cps.map(c=>`<b>${c.n}화</b>${isFinite(c.pub)?`(${pubLabel({pub:c.pub})})`:''}부터 평균 수준이 ${R.useLog?(c.chg>=0?'+':'')+(c.chg*100).toFixed(0)+'%':c.chg.toFixed(3)} 바뀌었습니다`).join(' · ') + ' — 시즌 전환·전개 변화·휴재 복귀 지점일 수 있으니 회차 진단에서 확인하세요.' });
+  else out.push({ h:'구조 변화', t:'평균 수준이 크게 바뀐 회차(구조 변화점)는 발견되지 않았습니다.' });
+  if (R.lj) out.push({ h:'모형 적합도', t:`Ljung-Box p=${pfmt(R.lj.p)} → ${R.lj.p<0.05?'잔차에 남은 패턴이 있어 예측 구간을 보수적으로 보세요.':'잔차에 뚜렷한 자기상관이 없어 모형이 흐름을 잘 설명합니다.'}` });
+  return out;
+}
+
+/* ── 가설검정 ── */
+const AGE_BINS = [[0,30,'0~30일'],[31,90,'31~90일'],[91,180,'91~180일'],[181,365,'181~365일'],[366,1e9,'366일+']];
+function testSuite(w, opt={}){
+  if (!ST.ok()) return { err:'통계 라이브러리를 불러오지 못했습니다' };
+  const E = epSeries(w).filter(e=>e.mature);
+  if (E.length < 10) return { err:`성숙 회차가 ${E.length}화뿐이라 검정을 할 수 없습니다` };
+  const vals = (arr,k) => arr.map(e=>mval(e,k)).filter(isFinite);
+  const k20 = Math.max(3, Math.floor(E.length*0.2));
+  const A0 = E.slice(0,k20), B0 = E.slice(-k20);
+  const h1 = AM_KEYS.map(k=>{ const a=vals(A0,k), b=vals(B0,k); const lg = k!=='star'&&k!=='eng';
+    return { k, a, b, ma:median(a), mb:median(b), mw:ST.mwu(a,b), wt:ST.welch(lg?a.map(Math.log):a, lg?b.map(Math.log):b), lg }; });
+  // 사용자 구간
+  const ra = opt.ra || [E[Math.max(0,E.length-20)].n, E[Math.max(0,E.length-11)].n], rb = opt.rb || [E[Math.max(0,E.length-10)].n, E[E.length-1].n];
+  const inR = (e,r)=>e.n>=r[0]&&e.n<=r[1];
+  const h3 = AM_KEYS.map(k=>{ const a=vals(E.filter(e=>inR(e,ra)),k), b=vals(E.filter(e=>inR(e,rb)),k); const lg=k!=='star'&&k!=='eng';
+    return { k, a, b, ma:median(a), mb:median(b), mw:ST.mwu(a,b), wt:ST.welch(lg?a.map(Math.log):a, lg?b.map(Math.log):b), lg }; });
+  // 경과 일차 구간 (이 작품)
+  const hasAge = E.some(e=>isFinite(e.age));
+  const h2 = hasAge ? AM_KEYS.map(k=>{ const groups = AGE_BINS.map(([lo,hi])=>vals(E.filter(e=>e.age>=lo&&e.age<=hi),k)); return { k, groups, kw:ST.kruskal(groups), med:groups.map(g=>g.length?median(g):NaN), n:groups.map(g=>g.length) }; }) : null;
+  // 경과 일차 구간 (동일 순위구간 작품 전체, 작품 중앙값 대비 상대값)
+  let h2b = null;
+  const m = M(w.id);
+  if (hasAge && m.tier!=null){
+    const ids = S.bench.tier[m.tier].ids;
+    h2b = ['sp','like','cm'].map(k=>{ const groups = AGE_BINS.map(()=>[]);
+      for (const id of ids){ const ww=W(id); const es=epSeries(ww).filter(e=>isFinite(e.age)&&isFinite(mval(e,k))&&mval(e,k)>0); if (es.length<10) continue;
+        const md = median(es.map(e=>mval(e,k))); for (const e of es){ const gi=AGE_BINS.findIndex(([lo,hi])=>e.age>=lo&&e.age<=hi); if (gi>=0) groups[gi].push(mval(e,k)/md); } }
+      return { k, groups, kw:ST.kruskal(groups), med:groups.map(g=>g.length?median(g):NaN), n:groups.map(g=>g.length), works:ids.length }; });
+  }
+  // 지표 간 상관
+  const pairs = [['like','cm'],['like','sp'],['cm','sp']].map(([x,y])=>{ const es=E.filter(e=>isFinite(mval(e,x))&&isFinite(mval(e,y))); return { x, y, ...ST.spearman(es.map(e=>mval(e,x)), es.map(e=>mval(e,y))) }; });
+  // 조치 전후
+  const acts = S.actions.filter(a=>a.titleId===w.id && a.ep).map(a=>{ const pre=E.filter(e=>e.n<a.ep).slice(-8), post=E.filter(e=>e.n>=a.ep).slice(0,8);
+    return { a, pre:pre.length, post:post.length, rows:['sp','cm','like'].map(k=>({ k, mw:ST.mwu(vals(pre,k),vals(post,k)), ma:median(vals(pre,k)), mb:median(vals(post,k)) })) }; });
+  return { E, k20, A0, B0, h1, h2, h2b, h3, ra, rb, pairs, acts, nTests: AM_KEYS.length };
+}
+
+/* ── Overlay 다중 Y축 차트 ── */
+const vlinePlugin = { id:'vlines', afterDatasetsDraw(c, args, o){ if (!o || !o.lines) return; const {ctx, chartArea:a, scales:{x}} = c;
+  for (const l of o.lines){ const px = x.getPixelForValue(l.i); if (px<a.left||px>a.right) continue; ctx.save(); ctx.strokeStyle=l.color; ctx.setLineDash([4,4]); ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(px,a.top); ctx.lineTo(px,a.bottom); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=l.color; ctx.font='600 10px '+Chart.defaults.font.family; ctx.fillText(l.label, px+4, a.top+24); ctx.restore(); } } };
+Chart.register(vlinePlugin);
+function drawOverlay(cid, w, opts={}){
+  const E = epSeries(w); if (!E.length) return null;
+  const labels = E.map(e=> A.xmode==='date' ? pubLabel(e) : e.n+'화');
+  const kk = Math.max(1, Math.floor(E.length*CFG.EDGE));
+  const ranges = E.length>=10 ? [{from:0,to:kk-1,color:css('--b-shade'),label:'초반 20%'},{from:E.length-kk,to:E.length-1,color:css('--l-shade'),label:'후반 20%'}] : [];
+  const base = k => { const v=E.slice(0,kk).map(e=>mval(e,k)).filter(isFinite); return mean(v); };
+  const flagSet = new Set((M(w.id).flags||[]).map(f=>f.n));
+  const keys = AM_KEYS.filter(k=>A.on[k]);
+  const ds = keys.map((k,j)=>({ label:AM[k].label, key:k, data:E.map(e=>{ const v=mval(e,k); return A.index ? v/base(k)*100 : v; }),
+    borderColor:css(AM[k].color), backgroundColor:css(AM[k].color), borderWidth:k==='sp'?2.4:1.7, tension:.25, spanGaps:true,
+    pointRadius:E.map(e=> k==='sp'&&flagSet.has(e.n)?4 : (E.length<40?2:0)), pointHoverRadius:5,
+    pointBackgroundColor:E.map(e=> k==='sp'&&flagSet.has(e.n)?css('--bad'):css(AM[k].color)),
+    segment:{ borderDash: c => E[c.p1DataIndex] && !E[c.p1DataIndex].mature ? [3,3] : undefined },
+    yAxisID: A.index ? 'yi' : 'y_'+k }));
+  const scales = { x:{ ticks:{ maxTicksLimit:14, autoSkip:true, maxRotation:0 }, grid:{display:false} } };
+  if (A.index) scales.yi = { position:'left', title:{display:true,text:'지수 (초반 20% = 100)'}, ticks:{ callback:v=>v.toFixed(0) } };
+  else keys.forEach((k,j)=>{ scales['y_'+k] = { position: j%2?'right':'left', display:'auto', beginAtZero: k!=='star',
+    grid:{ drawOnChartArea: j===0 }, title:{ display:true, text:AM[k].label, color:css(AM[k].color), font:{weight:'600'} },
+    ticks:{ color:css(AM[k].color), callback:v=> k==='eng' ? (v*100).toFixed(0)+'%' : k==='star' ? v.toFixed(1) : fmtK(v) } }; });
+  const cps = opts.cps || [];
+  const c = chart(cid, { type:'line', data:{ labels, datasets:ds }, options:{
+    onClick:(ev, els)=>{ if (els.length){ A.sel = E[els[0].index].n; opts.onSelect && opts.onSelect(E[els[0].index]); } },
+    plugins:{ shade:{ranges}, vlines:{ lines: cps.map(p=>({ i:E.findIndex(e=>e.n===p.n), label:`${p.n}화 구조변화`, color:css('--warn') })) },
+      legend:{ display:false },
+      tooltip:{ callbacks:{ title:i=>{ const e=E[i[0].dataIndex]; return `${e.n}화 · ${isFinite(e.pub)?pubLabel(e)+' 공개 · '+(isFinite(e.age)?e.age+'일차':''):''}${e.mature?'':' (누적 미완)'}`; },
+        label:x=>{ const k=x.dataset.key, e=E[x.dataIndex]; return `${AM[k].label}: ${AM[k].fmt(mval(e,k))}${A.index?` (지수 ${x.parsed.y.toFixed(0)})`:''}`; } } },
+      zoom:{ zoom:{ drag:{ enabled:true, backgroundColor:'rgba(61,76,181,.12)', borderColor:css('--pri'), borderWidth:1 }, wheel:{ enabled:true, modifierKey:'ctrl' }, pinch:{ enabled:true }, mode:'x',
+               onZoomComplete:({chart})=>{ const s=chart.scales.x; A.range=[Math.max(0,Math.round(s.min)), Math.min(E.length-1,Math.round(s.max))]; opts.onRange && opts.onRange(E, A.range); } },
+             pan:{ enabled:true, mode:'x', modifierKey:'shift', onPanComplete:({chart})=>{ const s=chart.scales.x; A.range=[Math.max(0,Math.round(s.min)), Math.min(E.length-1,Math.round(s.max))]; opts.onRange && opts.onRange(E, A.range); } },
+             limits:{ x:{ minRange:3 } } } },
+    scales } });
+  if (c && A.range && opts.keepRange){ c.zoomScale && c.zoomScale('x', {min:A.range[0], max:A.range[1]}, 'none'); }
+  return { c, E };
+}
+function overlayControls(id, compact){
+  return `<div class="row ovc noprint" style="gap:6px;margin-bottom:8px">
+    ${AM_KEYS.map(k=>`<button class="chipbtn ${A.on[k]?'on':''}" data-k="${k}" style="--c:var(${AM[k].color})"><i></i>${AM[k].label}</button>`).join('')}
+    <span class="sp"></span>
+    <div class="seg" data-g="x"><button data-x="ep" class="${A.xmode==='ep'?'on':''}">회차</button><button data-x="date" class="${A.xmode==='date'?'on':''}">연재일</button></div>
+    <div class="seg" data-g="i"><button data-i="0" class="${!A.index?'on':''}">원값 (다중 Y축)</button><button data-i="1" class="${A.index?'on':''}">지수화</button></div>
+  </div>
+  <div class="row ovc noprint" style="gap:6px;margin-bottom:6px">
+    <span class="muted" style="font-size:12px">구간</span>
+    <div class="seg" data-g="r"><button data-r="all">전체</button><button data-r="first">초반 20%</button><button data-r="last">후반 20%</button><button data-r="r10">최근 10화</button><button data-r="r26">최근 26화</button></div>
+    <span class="muted" style="font-size:11px">드래그 = 구간 확대 · Shift+드래그 = 이동 · Ctrl+휠 = 확대/축소 · 점 클릭 = 회차 선택 · 점선 = 공개 ${MATURE_DAYS}일 미만(누적 미완)</span>
+  </div>`;
+}
+function bindOverlay(rerender, getChart){
+  document.querySelectorAll('.chipbtn').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; const n=AM_KEYS.filter(x=>A.on[x]).length; if (A.on[k] && n===1) return toast('최소 1개 지표는 켜 두어야 합니다'); A.on[k]=!A.on[k]; store.set('ov_on',A.on); rerender(); });
+  document.querySelectorAll('[data-g="x"] button').forEach(b=>b.onclick=()=>{ A.xmode=b.dataset.x; rerender(); });
+  document.querySelectorAll('[data-g="i"] button').forEach(b=>b.onclick=()=>{ A.index=b.dataset.i==='1'; rerender(); });
+  document.querySelectorAll('[data-g="r"] button').forEach(b=>b.onclick=()=>{ const o=getChart(); if (!o) return; const n=o.E.length, kk=Math.max(1,Math.floor(n*CFG.EDGE));
+    const r = { all:null, first:[0,kk-1], last:[n-kk,n-1], r10:[Math.max(0,n-10),n-1], r26:[Math.max(0,n-26),n-1] }[b.dataset.r];
+    if (!r){ o.c.resetZoom(); A.range=null; } else { o.c.zoomScale('x',{min:r[0],max:r[1]},'default'); A.range=r; }
+    o.onRange && o.onRange(o.E, A.range); });
+}
+function rangeSummary(E, r){
+  if (!r) return `<span class="muted">전체 ${E.length}화 · 그래프를 드래그하면 선택 구간의 평균과 나머지 구간 비교(Mann-Whitney 검정)가 여기에 나옵니다.</span>`;
+  const inr = E.slice(r[0], r[1]+1), out = E.filter((e,i)=>i<r[0]||i>r[1]);
+  return `<b>${E[r[0]].n}~${E[r[1]].n}화</b> (${inr.length}화${isFinite(E[r[0]].pub)?`, ${pubLabel(E[r[0]])}~${pubLabel(E[r[1]])}`:''}) vs 나머지 ${out.length}화
+  <div class="tw mt"><table class="t"><thead><tr><th>지표</th><th class="r">선택 구간 중앙값</th><th class="r">나머지 중앙값</th><th class="r">차이</th><th class="r">p (Mann-Whitney)</th><th>판정</th></tr></thead><tbody>
+  ${AM_KEYS.map(k=>{ const a=out.map(e=>mval(e,k)).filter(isFinite), b=inr.map(e=>mval(e,k)).filter(isFinite); const t=ST.ok()?ST.mwu(a,b):null; const ma=median(a), mb=median(b);
+    return `<tr><td><i class="dotc" style="background:var(${AM[k].color})"></i>${AM[k].label}</td><td class="r num"><b>${AM[k].fmt(mb)}</b></td><td class="r num muted">${AM[k].fmt(ma)}</td>
+    <td class="r num ${mb>=ma?'up':'down'}">${isFinite(ma)&&ma? ((mb/ma-1)*100).toFixed(1)+'%':'—'}</td><td class="r num">${t?pfmt(t.p):'—'}</td><td>${t?sigPill(t.p):'<span class="pill mute">표본 부족</span>'}</td></tr>`; }).join('')}
+  </tbody></table></div>`;
+}
+
+/* ── SCR F5: 반응 분석 ── */
+function renderAnalysis(id){
+  id = id || curId(); const w = W(id); if (!w) return renderNotFound(); setCur(id); const m = M(id);
+  document.title = `${w.title} · 반응 분석`;
+  const hasDate = w.free.some(e=>isFinite(e.pub));
+  let R = tsModel(w, A.metric), T = testSuite(w);
+  $('#view').innerHTML = `
+  <div class="ph"><div><div class="crumb">F5 · 반응 분석</div><h1>반응 분석 — ${esc(w.title)}</h1>
+    <div class="sub">회차별 반응을 한 화면에 겹쳐 보고, 시계열 모델과 가설검정으로 변화가 우연인지 확인합니다 · 무료 ${w.free.length}화${hasDate?'':' · 연재일 데이터 없음(회차 순서 기준)'}</div></div>${workSwitcher('analysis', id)}</div>
+  <div class="card"><div class="row"><h3>반응 지표 Overlay <span class="tag">다중 Y축</span></h3><div class="sp"></div><a class="btn sm noprint" href="#/episodes/${id}">회차 진단 →</a></div>
+    <div class="desc">지표마다 고유 Y축 · 지표 칩을 눌러 켜고 끄기 · 빨간 점 = 급변 회차 · 주황 점선 = 시계열 모델이 찾은 구조 변화점</div>
+    ${overlayControls(id)}
+    <div class="chart" style="height:440px"><canvas id="cOv"></canvas></div>
+    <div id="ovSel" class="mt" style="font-size:13px"></div>
+    <div id="ovPick" class="mt"></div>
+  </div>
+  <div class="card mt"><div class="row"><div><h3>시계열 모델링 <span class="tag">추세 · 예측 · 구조변화</span></h3><div class="desc">로그 선형 추세 + Holt 감쇠 추세 지수평활 + Mann-Kendall 추세검정 + 구조 변화점 탐지 · 공개 ${MATURE_DAYS}일 이상 회차로 적합</div></div><div class="sp"></div>
+    <div class="seg noprint" id="tsK">${AM_KEYS.map(k=>`<button data-k="${k}" class="${A.metric===k?'on':''}">${AM[k].label}</button>`).join('')}</div></div>
+    ${R.err ? `<div class="empty">${esc(R.err)}</div>` : `
+    <div class="grid g4 mt">
+      <div class="kpi"><span class="l">${R.hasDate?'주간':'회차당'} 변화율</span><span class="v num ${R.lin.b<0?'down':'up'}">${R.useLog?((Math.exp(R.lin.b)-1)*100).toFixed(2)+'%':R.lin.b.toFixed(4)}</span><span class="s">95% CI ${R.useLog?((Math.exp(R.lin.lo)-1)*100).toFixed(2)+'~'+((Math.exp(R.lin.hi)-1)*100).toFixed(2)+'%':R.lin.lo.toFixed(4)+'~'+R.lin.hi.toFixed(4)}</span></div>
+      <div class="kpi"><span class="l">추세 검정 (Mann-Kendall)</span><span class="v num">${pfmt(R.mk.p)}</span><span class="s">τ ${R.mk.tau.toFixed(2)} · ${sigPill(R.mk.p)}</span></div>
+      <div class="kpi"><span class="l">다음 회차 예측</span><span class="v num">${AM[R.k].fmt(R.fc[0].mid)}</span><span class="s">80% ${AM[R.k].fmt(R.fc[0].lo80)}~${AM[R.k].fmt(R.fc[0].hi80)}</span></div>
+      <div class="kpi"><span class="l">백테스트 오차 (MAPE)</span><span class="v num">${(Math.min(R.bt.holt,R.bt.lin)*100).toFixed(1)}%</span><span class="s">${R.modelName} 채택 · Holt ${(R.bt.holt*100).toFixed(1)}% · 선형 ${(R.bt.lin*100).toFixed(1)}% · 직전값 ${(R.bt.naive*100).toFixed(1)}%</span></div>
+    </div>
+    <div class="chart mt" style="height:300px"><canvas id="cTs"></canvas></div>
+    <ul class="mt" style="padding-left:18px;font-size:13px;color:var(--ink-2);line-height:1.8">${tsSummary(w,R).slice(0,3).map(s=>`<li><b style="color:var(--ink)">${s.h}</b> — ${s.t}</li>`).join('')}</ul>
+    <div class="row mt"><div class="sp"></div><a class="btn pri" href="#/ts-guide/${id}/${A.metric}">시계열 모델 해석 보기 →</a></div>`}
+  </div>
+  <div class="card mt"><div class="row"><div><h3>통계적 가설검정 <span class="tag">일차·구간별 반응 비교</span></h3><div class="desc">초반 vs 후반 · 공개 경과 일차 구간 · 사용자 지정 구간 · 지표 간 상관 · 조치 전후 — α=0.05, 지표 ${AM_KEYS.length}개 Bonferroni 보정</div></div></div>
+    ${T.err ? `<div class="empty">${esc(T.err)}</div>` : testTables(w, T, true)}
+    ${T.err ? '' : `<div class="row mt"><div class="sp"></div><a class="btn pri" href="#/test-guide/${id}">가설검정 해석 보기 →</a></div>`}
+  </div>`;
+  let ov = null;
+  const onRange = (E, r) => { const el=$('#ovSel'); if (el) el.innerHTML = rangeSummary(E, r); };
+  const onSelect = e => { const el=$('#ovPick'); if (!el) return; el.innerHTML = `<div class="lead" style="margin:0"><b>${e.n}화</b> ${isFinite(e.pub)?`· ${pubLabel(e)} 공개 · ${e.age}일차`:''} · ${AM_KEYS.map(k=>`${AM[k].label} <b>${AM[k].fmt(mval(e,k))}</b>`).join(' · ')}
+    <a class="btn sm" style="margin-left:8px" href="#/episodes/${id}/${e.n}">이 회차 진단</a></div>`; };
+  const draw = () => { A.range=null; ov = drawOverlay('cOv', w, { cps: R.err?[]:R.cps, onRange, onSelect }); if (ov) ov.onRange = onRange; onRange(ov?ov.E:[], null); };
+  draw();
+  bindOverlay(()=>{ document.querySelectorAll('.ovc').forEach(x=>x.outerHTML=''); renderAnalysis(id); }, ()=>ov);
+  document.querySelectorAll('#tsK button').forEach(b=>b.onclick=()=>{ A.metric=b.dataset.k; renderAnalysis(id); });
+  if (!R.err) drawTs('cTs', R);
+  bindTestForm(w);
+}
+function drawTs(cid, R){
+  const L = R.all.map(e=>A.xmode==='date'?pubLabel(e):e.n+'화'), n0 = R.all.length;
+  const fitMap = new Map(R.fitE.map((e,i)=>[e.n, R.inv(R.fitLine[i])]));
+  const lab = [...L, ...R.fc.map(f=>`+${f.h}`)];
+  const pad = a => [...a, ...R.fc.map(()=>null)];
+  const bridge = key => { const a = R.all.map(()=>null); a[n0-1] = mval(R.all[n0-1], R.k); return [...a, ...R.fc.map(f=>f[key])]; };
+  chart(cid, { type:'line', data:{ labels:lab, datasets:[
+    { label:'실측', data:pad(R.all.map(e=>mval(e,R.k))), borderColor:css(AM[R.k].color), backgroundColor:css(AM[R.k].color), pointRadius:R.all.map(e=>e.mature?1.5:3), pointStyle:R.all.map(e=>e.mature?'circle':'triangle'), borderWidth:1.6, tension:.2 },
+    { label:`모형 적합 (${R.modelName})`, data:pad(R.all.map(e=>fitMap.has(e.n)?fitMap.get(e.n):null)), borderColor:css('--ink-3'), borderDash:[5,4], pointRadius:0, borderWidth:1.5, spanGaps:true },
+    { label:'예측', data:bridge('mid'), borderColor:css('--pri'), backgroundColor:css('--pri'), pointRadius:2, borderWidth:2 },
+    { label:'80% 구간 상단', data:bridge('hi80'), borderColor:'transparent', backgroundColor:'rgba(61,76,181,.15)', pointRadius:0, fill:'+1' },
+    { label:'80% 구간 하단', data:bridge('lo80'), borderColor:'transparent', pointRadius:0 },
+  ] }, options:{ plugins:{ legend:{ display:true, position:'top', align:'end', labels:{ boxWidth:10, boxHeight:10, filter:i=>!i.text.includes('하단') } },
+      vlines:{ lines:R.cps.map(c=>({ i:R.all.findIndex(e=>e.n===c.n), label:`${c.n}화`, color:css('--warn') })) },
+      tooltip:{ callbacks:{ label:x=>`${x.dataset.label}: ${AM[R.k].fmt(x.parsed.y)}` } } },
+    scales:{ x:{ ticks:{ maxTicksLimit:14, maxRotation:0 }, grid:{display:false} }, y:{ beginAtZero:R.k!=='star', ticks:{ callback:v=>R.k==='eng'?(v*100).toFixed(0)+'%':R.k==='star'?v.toFixed(2):fmtK(v) } } } } });
+}
+function testTables(w, T, compact){
+  const row = (r, extra='') => `<tr><td><i class="dotc" style="background:var(${AM[r.k].color})"></i>${AM[r.k].label}</td><td class="r num">${AM[r.k].fmt(r.ma)}</td><td class="r num"><b>${AM[r.k].fmt(r.mb)}</b></td>
+    <td class="r num ${r.mb>=r.ma?'up':'down'}">${isFinite(r.ma)&&r.ma? ((r.mb/r.ma-1)*100).toFixed(1)+'%':'—'}</td>
+    <td class="r num">${r.mw?pfmt(r.mw.p):'—'}</td><td class="r num">${r.wt?pfmt(r.wt.p):'—'}</td><td class="r num">${r.mw?r.mw.r.toFixed(2):'—'}</td><td>${r.mw?sigPill(r.mw.p, T.nTests):'<span class="pill mute">표본 부족</span>'}</td>${extra}</tr>`;
+  const head = (a,b) => `<thead><tr><th>지표</th><th class="r">${a}</th><th class="r">${b}</th><th class="r">변화</th><th class="r">p (MWU)</th><th class="r">p (Welch${'·log'})</th><th class="r">효과크기 r</th><th>판정(보정)</th></tr></thead>`;
+  const binHead = `<thead><tr><th>지표</th>${AGE_BINS.map(b=>`<th class="r">${b[2]}</th>`).join('')}<th class="r">H</th><th class="r">p</th><th class="r">ε²</th><th>판정(보정)</th></tr></thead>`;
+  const binRow = (r, rel) => `<tr><td><i class="dotc" style="background:var(${AM[r.k].color})"></i>${AM[r.k].label}</td>${r.med.map((v,i)=>`<td class="r num">${r.n[i]? (rel? v.toFixed(2): AM[r.k].fmt(v)) + `<br><small class="muted">n=${r.n[i]}</small>`:'—'}</td>`).join('')}
+    <td class="r num">${r.kw?r.kw.H.toFixed(1):'—'}</td><td class="r num">${r.kw?pfmt(r.kw.p):'—'}</td><td class="r num">${r.kw?r.kw.eps2.toFixed(3):'—'}</td><td>${r.kw?sigPill(r.kw.p, rel?3:T.nTests):'<span class="pill mute">표본 부족</span>'}</td></tr>`;
+  return `
+  <h3 class="mt" style="font-size:13px">① 초반 20% vs 후반 20% (${T.A0[0].n}~${T.A0[T.A0.length-1].n}화 vs ${T.B0[0].n}~${T.B0[T.B0.length-1].n}화, 각 ${T.k20}화)</h3>
+  <div class="tw"><table class="t">${head('초반 중앙값','후반 중앙값')}<tbody>${T.h1.map(r=>row(r)).join('')}</tbody></table></div>
+  ${T.h2 ? `<h3 class="mt" style="font-size:13px">② 공개 경과 일차 구간별 반응 — 이 작품 (Kruskal-Wallis)</h3>
+  <div class="tw"><table class="t">${binHead}<tbody>${T.h2.map(r=>binRow(r,false)).join('')}</tbody></table></div>` : '<div class="empty mt">연재일 데이터가 없어 경과 일차 검정을 할 수 없습니다 (12월 수집분부터 제공).</div>'}
+  ${T.h2b ? `<h3 class="mt" style="font-size:13px">②-b 경과 일차 구간별 반응 — 동일 순위구간 ${T.h2b[0].works}작품 (작품별 중앙값 = 1.00 기준 상대값)</h3>
+  <div class="tw"><table class="t">${binHead}<tbody>${T.h2b.map(r=>binRow(r,true)).join('')}</tbody></table></div>` : ''}
+  <h3 class="mt" style="font-size:13px">③ 사용자 지정 구간 비교</h3>
+  <div class="row noprint" style="gap:8px;margin:6px 0">
+    <label class="field" style="flex-direction:row;align-items:center;gap:6px">A <input id="raA" type="number" value="${T.ra[0]}" style="width:70px">~<input id="raB" type="number" value="${T.ra[1]}" style="width:70px">화</label>
+    <label class="field" style="flex-direction:row;align-items:center;gap:6px">B <input id="rbA" type="number" value="${T.rb[0]}" style="width:70px">~<input id="rbB" type="number" value="${T.rb[1]}" style="width:70px">화</label>
+    ${T.acts.length?`<select id="actPre" class="field" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)"><option value="">조치 전후 프리셋</option>${T.acts.map((x,i)=>`<option value="${i}">${esc(x.a.type)} · ${x.a.ep}화</option>`).join('')}</select>`:''}
+    <button class="btn sm" id="rRun">검정 실행</button></div>
+  <div class="tw" id="h3tbl"><table class="t">${head(`A ${T.ra[0]}~${T.ra[1]}화`,`B ${T.rb[0]}~${T.rb[1]}화`)}<tbody>${T.h3.map(r=>row(r)).join('')}</tbody></table></div>
+  <h3 class="mt" style="font-size:13px">④ 지표 간 상관 (Spearman)</h3>
+  <div class="tw"><table class="t"><thead><tr><th>지표 쌍</th><th class="r">ρ</th><th class="r">p</th><th class="r">n</th><th>해석</th></tr></thead><tbody>
+  ${T.pairs.map(p=>`<tr><td>${AM[p.x].label} ↔ ${AM[p.y].label}</td><td class="r num"><b>${p.rho!=null?p.rho.toFixed(2):'—'}</b></td><td class="r num">${pfmt(p.p)}</td><td class="r num">${p.n||'—'}</td><td>${p.rho==null?'—':`${Math.abs(p.rho)>=.7?'강한':Math.abs(p.rho)>=.4?'중간':'약한'} ${p.rho>=0?'양':'음'}의 상관`}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function bindTestForm(w){
+  const run = () => { const ra=[toNum($('#raA').value),toNum($('#raB').value)], rb=[toNum($('#rbA').value),toNum($('#rbB').value)];
+    if (![...ra,...rb].every(isFinite)) return toast('구간을 숫자로 입력하세요');
+    A.customRange = { id:w.id, ra, rb };
+    const T = testSuite(w, { ra, rb }); const html = testTables(w, T); const tmp=document.createElement('div'); tmp.innerHTML=html;
+    const tbls = tmp.querySelectorAll('.tw'); const tgt = $('#h3tbl'); const idx = T.h2 ? (T.h2b?3:2) : 1;
+    if (tgt && tbls[idx]) tgt.innerHTML = tbls[idx].innerHTML; toast('구간 비교 검정을 다시 계산했습니다'); };
+  const b = $('#rRun'); if (b) b.onclick = run;
+  const p = $('#actPre'); if (p) p.onchange = () => { const T=testSuite(w); const x=T.acts[+p.value]; if (!x) return; const E=T.E; const pre=E.filter(e=>e.n<x.a.ep).slice(-8), post=E.filter(e=>e.n>=x.a.ep).slice(0,8);
+    if (!pre.length||!post.length) return toast('조치 전후 회차가 부족합니다');
+    $('#raA').value=pre[0].n; $('#raB').value=pre[pre.length-1].n; $('#rbA').value=post[0].n; $('#rbB').value=post[post.length-1].n; run(); };
+}
+
+/* ── 해석 페이지: 시계열 ── */
+function renderTsGuide(id, k){
+  const w = W(id); if (!w) return renderNotFound(); setCur(id); k = AM[k] ? k : 'sp'; A.metric = k;
+  const R = tsModel(w, k); document.title = `${w.title} · 시계열 해석`;
+  if (R.err){ $('#view').innerHTML = `<div class="empty">${esc(R.err)} <a href="#/analysis/${id}">돌아가기</a></div>`; return; }
+  const S_ = tsSummary(w, R), L = AM[k].label, unit = R.hasDate?'주':'회차';
+  const verdict = (()=>{ const m=M(id); const dn = R.lin.b<0 && sig(R.mk.p); const big = R.useLog && (Math.exp(R.lin.b)-1) < -0.02;
+    if (dn && big) return { c:'bad', t:`${L}가 빠르게, 그리고 일관되게 줄고 있습니다. 최근 구조 변화점과 급변 회차를 먼저 확인하고 끊기·연참·프로모션 같은 조치를 검토할 시점입니다.` };
+    if (dn) return { c:'warn', t:`${L}가 완만하게 줄고 있습니다. 연재작 대부분에서 나타나는 자연 감소 범위인지 동일 순위권 벤치마크와 함께 보세요.` };
+    if (R.lin.b>0 && sig(R.mk.p)) return { c:'good', t:`${L}가 통계적으로 의미 있게 늘고 있습니다. 최근 전개·이벤트가 효과를 내고 있다는 신호입니다.` };
+    return { c:'info', t:`${L}에 뚜렷한 증가·감소 추세는 없습니다. 수준이 유지되는 구간입니다.` }; })();
+  $('#view').innerHTML = `
+  <div class="ph"><div><div class="crumb">F5 · 해석 페이지</div><h1>시계열 모델 해석 — ${esc(w.title)} · ${L}</h1>
+    <div class="sub">성숙 회차 ${R.fitE.length}화(공개 ${MATURE_DAYS}일 이상)로 적합 · 최근 ${R.recent.length}화는 누적이 덜 돼 제외 · ${R.hasDate?'연재일 기준 주 단위':'회차 순서 기준'}</div></div>
+    <div class="row noprint"><div class="seg" id="tgK">${AM_KEYS.map(x=>`<button data-k="${x}" class="${k===x?'on':''}">${AM[x].label}</button>`).join('')}</div><a class="btn" href="#/analysis/${id}">← 반응 분석</a></div></div>
+  <div class="lead" style="border-left-color:var(--${verdict.c==='info'?'pri':verdict.c})"><b>한 줄 결론</b> — ${verdict.t}</div>
+  <div class="grid g2">
+    <div class="card"><h3>결과 요약</h3><div class="desc">숫자를 PD 의사결정 언어로 옮긴 것</div>
+      <div class="report"><ul>${S_.map(s=>`<li><b style="color:var(--ink)">${s.h}</b> — ${s.t}</li>`).join('')}</ul></div></div>
+    <div class="card"><h3>예측표 (${R.modelName})</h3><div class="desc">백테스트 오차가 더 작은 모형을 채택 · Holt α=${R.holt.al} β=${R.holt.be} φ=${R.holt.ph} — 오차 범위는 회차가 멀어질수록 넓어집니다</div>
+      <table class="t"><thead><tr><th>앞으로</th><th class="r">예측</th><th class="r">80% 구간</th><th class="r">95% 구간</th></tr></thead><tbody>
+      ${R.fc.map(f=>`<tr><td>+${f.h}화</td><td class="r num"><b>${AM[k].fmt(f.mid)}</b></td><td class="r num">${AM[k].fmt(f.lo80)} ~ ${AM[k].fmt(f.hi80)}</td><td class="r num muted">${AM[k].fmt(f.lo95)} ~ ${AM[k].fmt(f.hi95)}</td></tr>`).join('')}</tbody></table></div>
+  </div>
+  <div class="card mt"><h3>실측 · 적합 · 예측</h3><div class="desc">삼각형 = 공개 ${MATURE_DAYS}일 미만 회차(아직 반응이 쌓이는 중) · 주황 점선 = 구조 변화점</div><div class="chart lg"><canvas id="cTs2"></canvas></div></div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>사용한 방법과 읽는 법</h3>
+      <div class="report"><ul>
+        <li><b style="color:var(--ink)">로그 선형 추세</b> — ln(${L}) = a + b·시간. 기울기 b를 ${unit}당 % 변화로 바꿔 읽습니다. 웹툰 반응은 비율로 줄어드는 경향이 있어 로그를 씁니다. R²는 추세가 변동을 얼마나 설명하는지(0~1).</li>
+        <li><b style="color:var(--ink)">Mann-Kendall 추세검정</b> — 분포 가정 없이 "회차가 갈수록 꾸준히 오르거나 내리는가"를 봅니다. p&lt;0.05면 추세가 우연이라고 보기 어렵습니다. τ는 −1(항상 하락)~+1(항상 상승).</li>
+        <li><b style="color:var(--ink)">Holt 감쇠 추세 지수평활</b> — 최근 회차에 더 큰 가중치를 두고 수준·기울기를 갱신하며, φ로 기울기가 점점 완만해지게 합니다. 예측 구간은 잔차 표준편차로 계산합니다.</li>
+        <li><b style="color:var(--ink)">백테스트</b> — 마지막 ${R.bt.n}화를 가리고 앞부분만으로 예측해 실제와 비교한 평균 오차(MAPE). 직전값 유지보다 낮아야 모형이 쓸모 있습니다.</li>
+        <li><b style="color:var(--ink)">구조 변화점</b> — 평균 수준이 크게 바뀐 회차를 이진 분할로 찾습니다(BIC 벌점, 최소 5화 구간). 시즌 전환·휴재 복귀·전개 변화와 겹치는지 확인하세요.</li>
+        <li><b style="color:var(--ink)">Ljung-Box</b> — 모형이 놓친 패턴(잔차 자기상관)이 남았는지 봅니다. p&lt;0.05면 예측 구간을 보수적으로 해석합니다.</li>
+      </ul></div></div>
+    <div class="card"><h3>주의할 점</h3>
+      <div class="report"><ul>
+        <li>회차 지표는 <b>누적값</b>입니다. 최근 회차일수록 쌓인 기간이 짧아 낮게 나오므로 공개 ${MATURE_DAYS}일 미만 ${R.recent.length}화는 적합에서 뺐습니다.</li>
+        <li>한 번 수집한 단면 데이터라 "같은 회차가 시간이 지나며 어떻게 늘었는지"는 아직 볼 수 없습니다. 월별 수집이 쌓이면 회차별 증가량 모형으로 확장할 수 있습니다.</li>
+        <li>추세는 원인을 말해 주지 않습니다. 감소가 전개 때문인지, 노출(순위·프로모션) 때문인지는 회차 진단·순위 변화와 함께 봐야 합니다.</li>
+        <li>예측은 지금까지의 흐름이 이어진다는 가정입니다. 시즌 휴재·이벤트·플랫폼 노출 변화가 있으면 구간 밖으로 벗어날 수 있습니다.</li>
+      </ul></div>
+      <h3 class="mt">상세 수치</h3>
+      <table class="t"><tbody>
+        <tr><td>기울기 b</td><td class="r num">${R.lin.b.toFixed(5)} (SE ${R.lin.se.toFixed(5)}, t=${R.lin.t.toFixed(2)}, p=${pfmt(R.lin.p)})</td></tr>
+        <tr><td>Mann-Kendall</td><td class="r num">S=${R.mk.S}, z=${R.mk.z.toFixed(2)}, τ=${R.mk.tau.toFixed(3)}, Sen 기울기 ${R.mk.sen.toFixed(5)}</td></tr>
+        <tr><td>Holt 잔차 SD</td><td class="r num">${R.holt.sd.toFixed(4)}${R.useLog?' (로그)':''}</td></tr>
+        <tr><td>Ljung-Box</td><td class="r num">${R.lj?`Q=${R.lj.Q.toFixed(2)}, lag ${R.lj.h}, p=${pfmt(R.lj.p)}`:'—'}</td></tr>
+      </tbody></table></div>
+  </div>`;
+  drawTs('cTs2', R);
+  document.querySelectorAll('#tgK button').forEach(b=>b.onclick=()=>{ location.hash = `#/ts-guide/${id}/${b.dataset.k}`; });
+}
+
+/* ── 해석 페이지: 가설검정 ── */
+function renderTestGuide(id){
+  const w = W(id); if (!w) return renderNotFound(); setCur(id); document.title = `${w.title} · 가설검정 해석`;
+  const cr = A.customRange && A.customRange.id===id ? A.customRange : null;
+  const T = testSuite(w, cr ? { ra:cr.ra, rb:cr.rb } : {});
+  if (T.err){ $('#view').innerHTML = `<div class="empty">${esc(T.err)} <a href="#/analysis/${id}">돌아가기</a></div>`; return; }
+  const m = T.nTests;
+  const line1 = r => { if (!r.mw) return `${AM[r.k].label}: 표본이 부족합니다.`; const ch = r.ma? (r.mb/r.ma-1)*100 : NaN; const q = ST.bonf(r.mw.p, m);
+    return `<b>${AM[r.k].label}</b> — 중앙값 ${AM[r.k].fmt(r.ma)} → ${AM[r.k].fmt(r.mb)} (${isFinite(ch)?(ch>=0?'+':'')+ch.toFixed(1)+'%':'—'}). 보정 p=${pfmt(q)}${q<0.05?`: <b>${ch<0?'감소':'증가'}가 우연이라고 보기 어렵습니다</b>`:': 이 정도 차이는 우연으로도 나올 수 있습니다'} · 효과크기 ${effWord(r.mw.r)} 수준(r=${r.mw.r.toFixed(2)}).`; };
+  const binLine = (r, rel) => { if (!r.kw) return `${AM[r.k].label}: 구간별 표본이 부족합니다.`; const q = ST.bonf(r.kw.p, rel?3:m);
+    const best = r.med.map((v,i)=>[v,i]).filter(x=>r.n[x[1]]).sort((a,b)=>b[0]-a[0]); const hi = AGE_BINS[best[0][1]][2], lo = AGE_BINS[best[best.length-1][1]][2];
+    return `<b>${AM[r.k].label}</b> — 보정 p=${pfmt(q)}${q<0.05?`로 경과 일차 구간 사이 반응 차이가 유의합니다. 가장 높은 구간 <b>${hi}</b>, 가장 낮은 구간 <b>${lo}</b>`:'로 경과 일차 구간 사이 차이가 뚜렷하지 않습니다'} (ε²=${r.kw.eps2.toFixed(3)}, ${r.kw.eps2>=.14?'큰':r.kw.eps2>=.06?'중간':'작은'} 효과).`; };
+  const sigCount = T.h1.filter(r=>r.mw && ST.bonf(r.mw.p,m)<0.05).length;
+  $('#view').innerHTML = `
+  <div class="ph"><div><div class="crumb">F5 · 해석 페이지</div><h1>가설검정 해석 — ${esc(w.title)}</h1>
+    <div class="sub">성숙 회차 ${T.E.length}화 · 유의수준 α=0.05 · 같은 질문에 지표 ${m}개를 검정하므로 Bonferroni 보정(p×${m}) 적용</div></div>
+    <a class="btn noprint" href="#/analysis/${id}">← 반응 분석</a></div>
+  <div class="lead"><b>한 줄 결론</b> — 초반 대비 후반 비교에서 지표 ${m}개 중 <b>${sigCount}개</b>가 통계적으로 유의하게 달라졌습니다.
+    ${T.h1.filter(r=>r.mw && ST.bonf(r.mw.p,m)<0.05).map(r=>`${AM[r.k].label} ${r.mb<r.ma?'감소':'증가'}`).join(' · ') || '뚜렷하게 달라진 지표는 없습니다.'}</div>
+  <div class="card"><h3>① 초반 20% vs 후반 20% — "연재가 진행되며 반응이 실제로 달라졌는가?"</h3>
+    <div class="desc">H₀: 초반과 후반의 반응 분포가 같다 · H₁: 다르다 · 주 검정 Mann-Whitney U(분포 가정 없음, 이상치에 강함), 보조 Welch t(로그 변환, 분산이 달라도 가능)</div>
+    <div class="report"><ul>${T.h1.map(r=>`<li>${line1(r)}</li>`).join('')}</ul></div></div>
+  ${T.h2 ? `<div class="card mt"><h3>② 공개 경과 일차별 반응 — "공개된 지 오래된 회차일수록 반응이 다른가?"</h3>
+    <div class="desc">H₀: ${AGE_BINS.map(b=>b[2]).join(' · ')} 구간의 반응 분포가 모두 같다 · Kruskal-Wallis H 검정(3개 이상 집단의 순위 비교) · 효과크기 ε²</div>
+    <div class="report"><ul>${T.h2.map(r=>`<li>${binLine(r,false)}</li>`).join('')}</ul></div>
+    <div class="empty mt" style="font-size:12px">이 작품 안에서는 <b>오래된 회차 = 초반 회차</b>라서, 경과 일차 효과(반응이 쌓인 기간)와 연재 진행에 따른 감소가 섞여 있습니다. 아래 ②-b는 같은 순위권 여러 작품을 작품별 중앙값으로 맞춘 뒤 비교해 이 영향을 줄인 결과입니다.</div>
+    ${T.h2b ? `<h3 class="mt" style="font-size:13px">②-b 동일 순위구간 ${T.h2b[0].works}작품 기준</h3><div class="report"><ul>${T.h2b.map(r=>`<li>${binLine(r,true)} — 구간별 상대값 ${r.med.map((v,i)=>r.n[i]?`${AGE_BINS[i][2]} ${v.toFixed(2)}`:'').filter(Boolean).join(' · ')}</li>`).join('')}</ul></div>` : ''}
+  </div>` : `<div class="card mt"><h3>② 공개 경과 일차별 반응</h3><div class="empty">연재일 데이터가 없는 수집분입니다. 12월 수집분부터 연재일이 함께 저장됩니다.</div></div>`}
+  <div class="card mt"><h3>③ 사용자 지정 구간 A(${T.ra[0]}~${T.ra[1]}화) vs B(${T.rb[0]}~${T.rb[1]}화)</h3>
+    <div class="desc">반응 분석 화면에서 구간을 바꾸거나 조치 전후 프리셋을 고른 뒤 이 페이지를 열면 그 구간으로 해석합니다</div>
+    <div class="report"><ul>${T.h3.map(r=>`<li>${line1(r)}</li>`).join('')}</ul></div></div>
+  <div class="card mt"><h3>④ 지표 간 상관 — "좋아요가 많은 회차는 댓글·별점 참여도 많은가?"</h3>
+    <div class="report"><ul>${T.pairs.map(p=>`<li><b>${AM[p.x].label} ↔ ${AM[p.y].label}</b> — Spearman ρ=${p.rho!=null?p.rho.toFixed(2):'—'} (p=${pfmt(p.p)}). ${p.rho==null?'':Math.abs(p.rho)>=.7?'거의 같이 움직입니다. 한 지표로 다른 지표를 대신 볼 수 있습니다.':Math.abs(p.rho)>=.4?'어느 정도 같이 움직이지만 따로 봐야 할 정보가 있습니다.':'따로 움직입니다. 두 지표가 서로 다른 독자 행동(가벼운 반응 vs 적극 참여)을 보여 줍니다.'}</li>`).join('')}</ul></div></div>
+  ${T.acts.length ? `<div class="card mt"><h3>⑤ 조치 전후 비교</h3><div class="desc">등록한 조치 회차 전 8화 vs 이후 8화 · Mann-Whitney U</div>
+    <div class="report"><ul>${T.acts.map(x=>`<li><b>${esc(x.a.type)} (${x.a.ep}화)</b> — 전 ${x.pre}화 / 후 ${x.post}화: ${x.rows.map(r=>`${AM[r.k].label} ${AM[r.k].fmt(r.ma)}→${AM[r.k].fmt(r.mb)} (p=${r.mw?pfmt(r.mw.p):'—'})`).join(' · ')}</li>`).join('')}</ul></div></div>` : ''}
+  <div class="grid g2 mt">
+    <div class="card"><h3>읽는 법</h3><div class="report"><ul>
+      <li><b style="color:var(--ink)">p값</b> — "실제로는 차이가 없는데 이만큼 차이가 날 확률". 0.05보다 작으면 우연으로 보기 어렵다고 판단합니다.</li>
+      <li><b style="color:var(--ink)">Bonferroni 보정</b> — 지표 ${m}개를 한꺼번에 검정하면 우연히 하나쯤 유의하게 나오기 쉬워서 p값에 ${m}을 곱해 판정합니다.</li>
+      <li><b style="color:var(--ink)">효과크기</b> — p값은 표본이 크면 작은 차이에도 작아집니다. 차이가 실무적으로 의미 있는지는 효과크기(r: 0.1 작음 · 0.3 중간 · 0.5 큼, ε²: 0.01 · 0.06 · 0.14)로 판단합니다.</li>
+      <li><b style="color:var(--ink)">Mann-Whitney vs Welch</b> — 두 검정 결과가 같은 방향이면 결론이 안정적입니다. 다르면 이상치 영향이 크다는 뜻이니 Mann-Whitney를 우선합니다.</li>
+    </ul></div></div>
+    <div class="card"><h3>주의할 점</h3><div class="report"><ul>
+      <li>회차는 시간 순서로 이어진 데이터라 서로 독립이 아닙니다(자기상관). 그래서 p값이 실제보다 작게 나올 수 있으니 경계선 결과(보정 p 0.01~0.05)는 보수적으로 보세요.</li>
+      <li>회차 지표는 누적값이라 공개 ${MATURE_DAYS}일 미만 회차는 검정에서 뺐습니다.</li>
+      <li>유의한 차이는 "달라졌다"는 뜻이지 원인을 말해 주지 않습니다. 조치 효과를 판단할 때는 같은 기간 순위·노출 변화도 함께 확인하세요.</li>
+    </ul></div></div>
+  </div>`;
+}
+
+/* ════════════════════════════════════════════════════════════
    라우터 · 부트
    ════════════════════════════════════════════════════════════ */
 function route(){
   if (!S.ready) return;
   const [r='home', a, b] = location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
-  document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on', x.dataset.r===r));
-  document.querySelectorAll('#nav a[data-r]').forEach(x=>{ const k=x.dataset.r; if (['work','monitor','fandom','episodes'].includes(k)) x.href = `#/${k}/${curId()}`; });
-  if (!['work','monitor','fandom','episodes'].includes(r)) document.title = 'WEBTOON STATION · 독자 유지력 조기진단';
-  ({ home:renderHome, work:()=>renderWork(a), monitor:()=>renderMonitor(a,b), fandom:()=>renderFandom(a,b), episodes:()=>renderEpisodes(a,b), report:renderReport, market:renderMarket }[r] || renderHome)();
+  const navR = ['ts-guide','test-guide'].includes(r) ? 'analysis' : r;
+  document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on', x.dataset.r===navR));
+  document.querySelectorAll('#nav a[data-r]').forEach(x=>{ const k=x.dataset.r; if (['work','monitor','fandom','episodes','analysis'].includes(k)) x.href = `#/${k}/${curId()}`; });
+  if (!['work','monitor','fandom','episodes','analysis','ts-guide','test-guide'].includes(r)) document.title = 'WEBTOON STATION · 독자 유지력 조기진단';
+  if (r!=='analysis') A.range = null;
+  ({ home:renderHome, work:()=>renderWork(a), monitor:()=>renderMonitor(a,b), fandom:()=>renderFandom(a,b), episodes:()=>renderEpisodes(a,b), report:renderReport, market:renderMarket,
+     analysis:()=>renderAnalysis(a), 'ts-guide':()=>renderTsGuide(a||curId(), b), 'test-guide':()=>renderTestGuide(a||curId()) }[r] || renderHome)();
   window.scrollTo({top:0});
 }
 function setStatus(state, text){ $('#dot').className = 'dot '+state; $('#status').textContent = text; }
@@ -1117,25 +1596,41 @@ async function load(){
   try{
     const texts = await Promise.all(jobs.map(([k,,u]) => getText(u, got => { const p=$('#pb-'+k), l=$('#lb-'+k); if(p) p.style.width=Math.min(98,got/est[k]*100)+'%'; if(l) l.textContent=fmtK(got/1024)+' KB'; })
       .then(t=>{ const p=$('#pb-'+k), l=$('#lb-'+k); if(p) p.style.width='100%'; if(l) l.textContent='완료'; return t; })));
-    buildDetail(parseCSV(texts[0])); buildEpisodes(parseCSV(texts[1])); buildRank(parseCSV(texts[2]));
+    S.raw = { detail:parseCSV(texts[0]), ep:parseCSV(texts[1]), rank:parseCSV(texts[2]) };
+    S.snaps = [...new Set(S.raw.detail.map(r=>dayOf(r['수집 일자'])).filter(Boolean))].sort();
+    if (!S.snaps.length) throw new Error('웹툰상세정보 탭에 수집 일자가 없습니다');
   }catch(e){
     setStatus('err','불러오기 실패');
     $('#view').innerHTML = `<div class="empty"><b>시트를 불러오지 못했습니다.</b> 시트가 '링크가 있는 모든 사용자 – 뷰어'로 공유되어 있는지 확인하세요. (${esc(e.message)})<div class="mt"><button class="btn pri" onclick="load()">다시 시도</button></div></div>`;
     return;
   }
-  S.list = [...S.works.values()].filter(w=>w.title);
-  const sel = $('#rankDate'); sel.innerHTML = S.rankDates.map(d=>`<option ${d===S.rankDates[S.rankDates.length-1]?'selected':''}>${d}</option>`).join('');
-  S.rankDate = S.rankDates[S.rankDates.length-1];
   const sc = store.get('cur', null); if (sc) S.cur = sc;
-  computeAll(); S.ready = true;
-  setStatus('ok', `${S.list.length}작품 · 수집 ${S.collected}`);
+  applySnapshot(S.snaps[S.snaps.length-1]);
+  S.ready = true;
   route();
   // 백그라운드: 시리즈 · 댓글 (선택)
-  getText(gvizURL({ gid:CFG.GID.series, tq:"select C,D,F,L,M,O where L is not null and not C contains '단행본'" }))
-    .then(t=>{ buildSeries(parseCSV(t)); computeAll(); route(); }).catch(()=>{});
+  getText(gvizURL({ gid:CFG.GID.series, tq:"select C,D,F,L,M,O,P where L is not null and not C contains '단행본'" }))
+    .then(t=>{ if (/^\s*["]?title/.test(t)) return t; throw new Error('no P'); })
+    .catch(()=>getText(gvizURL({ gid:CFG.GID.series, tq:"select C,D,F,L,M,O where L is not null and not C contains '단행본'" })))
+    .then(t=>{ S.seriesRows = parseCSV(t); buildSeries(S.seriesRows); computeAll(); route(); }).catch(()=>{});
   const cUrl = CFG.COMMENT_GID ? exportURL(CFG.COMMENT_GID) : gvizURL({ sheet:CFG.COMMENT_SHEET });
   getText(cUrl).then(t=>{ if (buildComments(parseCSV(t))){ computeAll(); setStatus('ok', `${S.list.length}작품 · 댓글 ${fmtK(Object.values(S.comments).reduce((s,a)=>s+a.length,0))}건 연결`); route(); } }).catch(()=>{});
 }
+function applySnapshot(snap){
+  S.snap = snap; S.prevSnap = S.snaps[S.snaps.indexOf(snap)-1] || null;
+  S.works = new Map(); S.rank = {}; S.rankMax = {};
+  buildDetail(S.raw.detail); buildEpisodes(S.raw.ep); buildRank(S.raw.rank);
+  if (S.seriesRows) buildSeries(S.seriesRows);
+  S.list = [...S.works.values()].filter(w=>w.title);
+  const sel = $('#rankDate'); sel.innerHTML = S.rankDates.map(d=>`<option ${d===S.rankDates[S.rankDates.length-1]?'selected':''}>${d}</option>`).join('');
+  S.rankDate = S.rankDates[S.rankDates.length-1] || null;
+  const ss = $('#snapSel'); ss.parentElement.style.display = S.snaps.length>1 ? '' : 'none';
+  ss.innerHTML = S.snaps.map(d=>`<option ${d===snap?'selected':''}>${d}</option>`).join('');
+  S._cm = {};
+  computeAll();
+  setStatus('ok', `${S.list.length}작품 · 수집 ${S.collected}${S.snaps.length>1?` (${S.snaps.length}회 누적)`:''}`);
+}
+$('#snapSel').onchange = e => { applySnapshot(e.target.value); route(); toast(`${e.target.value} 수집분으로 전환했습니다`); };
 $('#rankDate').onchange = e => { S.rankDate = e.target.value; computeAll(); route(); toast(`순위 기준일 ${S.rankDate} 로 다시 계산했습니다`); };
 $('#reload').onclick = () => load();
 $('#theme').onclick = () => { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
