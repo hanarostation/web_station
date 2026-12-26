@@ -629,13 +629,13 @@ function computeAll(){
       dlPerEp: w.series && isFinite(w.series.dl) && w.series.ep ? w.series.dl / toNum(w.series.ep) : NaN });
   }
   // 벤치마크: 순위구간 · 요일×순위구간
-  const tier = TIERS.map(()=>({ R:[], RC:[], RS:[], ids:[] })), dayTier = {};
+  const tier = TIERS.map(()=>({ R:[], RC:[], RS:[], ids:[] })), dayTier = {}, dayIds = {};
   for (const [id, m] of S.m){
     if (m.tier==null || !isFinite(m.R.v)) continue;
     const t = tier[m.tier]; t.R.push(m.R.v); t.ids.push(id);
     if (isFinite(m.RC.v)) t.RC.push(m.RC.v);
     if (isFinite(m.RS.v)) t.RS.push(m.RS.v);
-    const k = m.ri.day+'|'+m.tier; (dayTier[k] ||= []).push(m.R.v);
+    const k = m.ri.day+'|'+m.tier; (dayTier[k] ||= []).push(m.R.v); (dayIds[k] ||= []).push(id);
   }
   S.bench = { tier: tier.map(t=>({ n:t.R.length, mean:mean(t.R), med:median(t.R), cMean:mean(t.RC), sMean:mean(t.RS), vals:t.R, ids:t.ids })), dayTier, total: tier.reduce((s,t)=>s+t.R.length,0) };
   for (const [id, m] of S.m){
@@ -643,8 +643,9 @@ function computeAll(){
     const dt = dayTier[m.ri.day+'|'+m.tier] || [];
     const useDay = dt.length >= 5;
     const vals = useDay ? dt : S.bench.tier[m.tier].vals;
+    const ids = useDay ? (dayIds[m.ri.day+'|'+m.tier] || []) : S.bench.tier[m.tier].ids;
     const med = median(vals);
-    m.bench = { med, mean:mean(vals), n:vals.length, scope: useDay ? `${m.ri.day}요일 · ${TIER_SHORT[m.tier]}` : `${TIER_SHORT[m.tier]} 전체 요일`, vals };
+    m.bench = { med, mean:mean(vals), n:vals.length, scope: useDay ? `${m.ri.day}요일 · ${TIER_SHORT[m.tier]}` : `${TIER_SHORT[m.tier]} 전체 요일`, vals, ids };
     m.gap = m.R.v - med;
     m.pctl = vals.filter(v=>v<m.R.v).length / vals.length;   // 구간 내 백분위 (높을수록 좋음)
   }
@@ -939,9 +940,8 @@ function renderWork(id){
       ${isFinite(m.R.v) ? `<div class="kpi"><span class="v num" style="font-size:40px">${pct(m.R.v)}</span>
         <span class="s">${m.R.from}~${m.R.fEnd}화 평균 ${fmt(m.R.f)} → ${m.R.lStart}~${m.R.to}화 평균 ${fmt(m.R.l)}</span></div>
         ${m.bench ? `<div class="row mt" style="gap:6px">${gapPill(m)}<span class="muted" style="font-size:12px">${esc(m.bench.scope)} 중앙값 ${pct(m.bench.med)} · 구간 내 상위 ${Math.max(1,Math.round((1-m.pctl)*100))}%</span></div>
-        <div class="strip">${m.bench.vals.map((v,i)=>`<i style="left:${X(v)}%;top:${jit(i)}px"></i>`).join('')}<i class="me" style="left:${X(m.R.v)}%;top:28px"></i>
-          <span style="position:absolute;left:${X(m.bench.med)}%;top:0;bottom:0;border-left:2px dashed var(--ink-3)"></span></div>
-        <div class="row" style="justify-content:space-between;font-size:10px;color:var(--ink-3)"><span>0%</span><span>동일 순위권 ${m.bench.n}작품 분포 · 점선 = 중앙값</span><span>${pct(maxV,0)}</span></div>
+        <div class="chart" style="height:340px;margin-top:10px"><canvas id="cBench"></canvas></div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:4px;line-height:1.6"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pri);vertical-align:-1px"></span> 이 작품 · <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink-3);vertical-align:0"></span> ${esc(m.bench.scope)} ${m.bench.n}작품 · 음영 = 가운데 50% · 점선 = 중앙값 · 점을 누르면 그 작품으로 이동</div>
         <div class="mt">${m.alerts.length? m.alerts.map(a=>`<div class="row" style="gap:6px;margin-top:4px"><span class="pill ${LVL[a.level]}">${a.level}</span><small>${esc(a.msg)}</small></div>`).join('') : '<span class="pill good">경보 없음</span>'}</div>`
         : '<div class="empty mt">순위가 수집되지 않아 동일 순위권 비교를 할 수 없습니다.</div>'}`
       : `<div class="empty">무료 회차 ${m.R.n}화 — 최소 ${S.cfg.min}화 이상일 때 산출합니다.</div>`}
@@ -966,7 +966,35 @@ function renderWork(id){
   </div>`;
   { let ov=null; const onRange=(E,r)=>{ const el=$('#wSel'); if(el) el.innerHTML = r ? `<b>${E[r[0]].n}~${E[r[1]].n}화</b> 선택 · ${AM_KEYS.filter(k=>A.on[k]).map(k=>`${AM[k].label} 중앙값 <b>${AM[k].fmt(median(E.slice(r[0],r[1]+1).map(e=>mval(e,k)).filter(isFinite)))}</b>`).join(' · ')} <a href="#/analysis/${id}">구간 검정 →</a>` : ''; };
     A.range=null; ov = drawOverlay('cTrend', w, { onRange }); if (ov) ov.onRange = onRange;
+    if (m.bench && isFinite(m.R.v)) drawBench('cBench', id, m);
     bindOverlay(()=>renderWork(id), ()=>ov); }
+}
+function drawBench(cid, id, m){
+  const q = (a,p)=>{ const s=[...a].sort((x,y)=>x-y); const i=(s.length-1)*p, lo=Math.floor(i), hi=Math.ceil(i); return s[lo]+(s[hi]-s[lo])*(i-lo); };
+  const pts = m.bench.ids.map((oid,i)=>({ x:m.bench.vals[i]*100, y:W(oid)?.interest, id:oid })).filter(p=>String(p.id)!==String(id) && isFinite(p.x) && p.y>0);
+  const me = { x:m.R.v*100, y:W(id)?.interest, id };
+  const all = [...pts.map(p=>p.y), me.y].filter(v=>v>0);
+  const xmax = Math.max(100, Math.ceil(Math.max(me.x, ...pts.map(p=>p.x))/10)*10);
+  const q1 = q(m.bench.vals,.25)*100, q3 = q(m.bench.vals,.75)*100, med = m.bench.med*100;
+  const pri = css('--pri'), ink3 = css('--ink-3'), ink = css('--ink');
+  const niceLog = v => { if (!(v>0)) return false; const m = v/Math.pow(10, Math.floor(Math.log10(v)+1e-9)); return [1,2,5].some(k=>Math.abs(m-k)<1e-6); };
+  const band = { id:'benchBand', beforeDatasetsDraw(c){ const {ctx, chartArea:a, scales:{x}} = c;
+      ctx.save(); ctx.fillStyle = css('--pri-soft'); ctx.globalAlpha = .55; const L=x.getPixelForValue(q1), R=x.getPixelForValue(q3); ctx.fillRect(L, a.top, R-L, a.bottom-a.top); ctx.restore();
+      const mx = x.getPixelForValue(med); ctx.save(); ctx.strokeStyle = ink3; ctx.setLineDash([5,4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(mx, a.top); ctx.lineTo(mx, a.bottom); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = ink3; ctx.font = '600 11px '+Chart.defaults.font.family; ctx.textAlign = mx > a.right-70 ? 'right' : 'left'; ctx.fillText(`중앙값 ${med.toFixed(1)}%`, mx + (ctx.textAlign==='left'?5:-5), a.top+12); ctx.restore(); },
+    afterDatasetsDraw(c){ const {ctx, scales:{x,y}} = c; if (!(me.y>0)) return; const px=x.getPixelForValue(me.x), py=y.getPixelForValue(me.y);
+      ctx.save(); ctx.font = '700 12px '+Chart.defaults.font.family; ctx.fillStyle = pri; ctx.textAlign = px > c.chartArea.right-90 ? 'right' : 'left';
+      ctx.fillText(`이 작품 ${me.x.toFixed(1)}%`, px + (ctx.textAlign==='left'?12:-12), py+4); ctx.restore(); } };
+  return chart(cid, { type:'scatter', plugins:[band],
+    data:{ datasets:[
+      { label:m.bench.scope, data:pts, pointRadius:5, pointHoverRadius:8, backgroundColor: ink3+'99', borderWidth:0 },
+      { label:'이 작품', data:[me], pointRadius:9, pointHoverRadius:11, backgroundColor: pri, borderColor: css('--panel'), borderWidth:2 } ] },
+    options:{ interaction:{ mode:'nearest', intersect:true }, layout:{ padding:{ top:4, right:6 } },
+      onHover:(e,els)=>{ e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+      onClick:(e,els)=>{ if (!els.length) return; const d = c => CH[cid].data.datasets[els[0].datasetIndex].data[els[0].index]; const p = d(); if (p && String(p.id)!==String(id)) location.hash = `#/work/${p.id}`; },
+      scales:{ x:{ type:'linear', min:0, max:xmax, title:{ display:true, text:'참여 유지율 (%)', color:ink3, font:{ size:11 } }, ticks:{ callback:v=>v+'%', maxTicksLimit:6 } },
+               y:{ type:'logarithmic', title:{ display:true, text:'관심수 (로그)', color:ink3, font:{ size:11 } }, ticks:{ autoSkip:false, callback:v=>niceLog(v) ? fmtK(v) : '' }, grid:{ color:c=>niceLog(c.tick?.value) ? css('--line-2') : 'transparent' } } },
+      plugins:{ tooltip:{ callbacks:{ title:items=>W(items[0].raw.id)?.title||'', label:it=>` 유지율 ${it.raw.x.toFixed(1)}% · 관심 ${fmt(it.raw.y)}${String(it.raw.id)===String(id)?' (이 작품)':''}` } } } } });
 }
 function drawTrend(cid, w, m, k, flags, onClick){
   const a = w.free; const labels = a.map(e=>e.n);
@@ -1147,29 +1175,8 @@ function renderEpisodes(id, epSel){
           ${S.comments ? (top.length ? top.map(c=>`<div style="border-bottom:1px solid var(--line-2);padding:7px 0"><div class="row" style="gap:4px">${cat(c.tx).map(k=>`<span class="pill info">${k}</span>`).join('')}${c.pay?'<span class="pill warn">결제</span>':''}${c.preview?'<span class="pill mute">미리보기</span>':''}</div>
             <div style="margin-top:4px">${hi(c.tx.slice(0,140))}</div><small class="muted">찬성 ${fmt(c.lk)} · 반대 ${fmt(c.dk)} · 대댓글 ${fmt(c.rp)}</small></div>`).join('') : '<div class="empty">이 회차의 댓글이 시트에 없습니다.</div>') : emptyComments()}
         </div></div>` : ''}
-      <div class="grid g2">
-        <div class="card noprint"><h3>조치 등록 <span class="tag">x2</span></h3><div class="desc">등록 시 재측정 = 다음 회차 공개(주 1회 가정) + 72h 자동 설정 · 이 브라우저에 저장</div>
-          <div class="grid g2" style="gap:10px">
-            <label class="field">유형<select id="aType">${ACTION_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
-            <label class="field">대상 회차<input id="aEp" type="number" value="${sel?.n||''}"></label>
-            <label class="field" style="grid-column:span 2">연결 경보<select id="aAlert"><option value="">없음</option>${m.alerts.map(a=>`<option value="${a.key}">${a.level} · ${esc(a.msg.slice(0,40))}</option>`).join('')}</select></label>
-            <label class="field" style="grid-column:span 2">메모<textarea id="aMemo" placeholder="예: 20화 엔딩을 결투 직전으로 조정"></textarea></label>
-          </div><div class="row mt"><div class="sp"></div><button class="btn pri" id="aSave">등록</button></div></div>
-        <div class="card"><h3>조치 이력 · 효과</h3><div class="desc">재측정 시점 이후 같은 산식의 참여 유지율과 비교</div>
-          ${acts.length ? acts.map(a=>{ const due = now>=a.remeasureAt; const eff = m.R.v - a.retAt;
-            return `<div style="border-bottom:1px solid var(--line-2);padding:8px 0"><div class="row"><b>${esc(a.type)}</b><small class="muted">${a.ep?a.ep+'화 · ':''}${new Date(a.created).toLocaleDateString('ko-KR')}</small><div class="sp"></div>
-              ${due? `<span class="pill ${eff>=0?'good':'bad'}">유지율 ${pp(eff)}</span>` : `<span class="pill mute">재측정 ${new Date(a.remeasureAt).toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'})}</span>`}
-              <button class="btn ghost sm noprint" onclick="if(confirm('이 조치 기록을 삭제할까요?')){removeAction('${a.id}');computeAll();route()}">✕</button></div>
-              ${a.memo?`<div class="muted" style="font-size:12px">${esc(a.memo)}</div>`:''}<small class="muted">조치 시점 유지율 ${pct(a.retAt)}</small></div>`; }).join('') : '<div class="empty">아직 등록된 조치가 없습니다.</div>'}
-        </div></div>
     </div></div>`;
   drawTrend('cEp', w, m, 'sp', flags, (ev, els) => { if (els.length) location.hash = `#/episodes/${id}/${w.free[els[0].index].n}`; });
-  $('#aSave').onclick = () => {
-    const created = Date.now();
-    addAction({ id: created.toString(36), titleId:id, title:w.title, type:$('#aType').value, ep:toNum($('#aEp').value)||null,
-      alertKey:$('#aAlert').value || null, memo:$('#aMemo').value.trim(), created, remeasureAt: created + (7*24+72)*3600e3, retAt:m.R.v, gapAt:m.gap });
-    computeAll(); toast('조치를 등록했습니다 · 재측정 일정이 설정되었습니다'); route();
-  };
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -1841,8 +1848,8 @@ function renderProfile(){
     <div class="s-card" style="margin-top:14px"><div class="k">웹툰 스테이션에서의 역할</div><p style="margin-top:6px">${esc(D.role)}</p></div>
     <div class="s-ctas"><a class="s-btn pri" href="${D.url}" target="_blank" rel="noopener">데이터스테이션 사이트 ↗</a></div>
   </section></div>
-  <div class="sw"><section class="s-sec" id="sec-plan"><div class="s-doc">
-    <div class="s-cover">${$('.gbrand').innerHTML}<div><small>BUSINESS PLAN · 2026.12</small><br><b>웹툰 CP PD를 위한<br>독자 유지력 조기진단 서비스</b></div><small>김태욱 · 데이터스테이션</small></div>
+  <div class="sw"><section class="s-sec" id="sec-plan"><div>
+    
     <div><div class="s-eyebrow">Business Plan</div><h2 class="s-h2">WEBTOON STATION 사업계획서</h2>
       <p class="s-lead" style="font-size:15px">시장과 문제, 서비스 구성, 분석 근거, 데이터·기술, 비즈니스 모델과 기대 효과, 로드맵과 팀을 8쪽에 담았습니다.</p>
       <ul style="color:var(--ink-2);line-height:1.9;margin:10px 0 0;padding-left:18px"><li>한 장 요약 · 시장과 문제 · 서비스 구성</li><li>분석 근거(R1~R4)와 KPI 설계</li><li>데이터 파이프라인 · 비즈니스 모델 · 기대 효과 · 로드맵</li></ul>
