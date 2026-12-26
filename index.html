@@ -369,6 +369,47 @@ a.s-card:hover{border-color:var(--pri)}
   .s-band{padding:24px}
 }
 @media (max-width:640px){.gl{display:none}.gnav{gap:4px}.gmenu{margin-left:2px}.gmenu a{padding:6px 9px}}
+.dg-wrap{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.dg{width:100%;height:auto;display:block;font-family:inherit}
+.dg-lane{fill:transparent;stroke:var(--line);stroke-width:1}
+.dg-lt{fill:var(--ink-3);font-size:13px;font-weight:800;text-anchor:middle;letter-spacing:.06em}
+.dg-sep{stroke:var(--line);stroke-width:1}
+.dg rect{stroke-width:1.5}
+.dg-sys rect,.dg-p rect,.dg-w rect,.dg-al rect,.dg-ok rect{fill:var(--panel-2)}
+.dg-sys rect{stroke:var(--pri)} .dg-p rect{stroke:var(--s2)} .dg-w rect{stroke:var(--s3)} .dg-al rect{stroke:var(--s4);fill:color-mix(in srgb,var(--s4) 10%,var(--panel))} .dg-ok rect{stroke:var(--line-2);stroke-dasharray:5 4}
+.dg-d path{fill:color-mix(in srgb,var(--pri) 10%,var(--panel));stroke:var(--pri);stroke-width:1.5}
+.dg-t{fill:var(--ink);font-size:13.5px;font-weight:800;text-anchor:middle}
+.dg text.dg-s{fill:var(--ink-2);font-size:11px;font-weight:500;text-anchor:middle}
+.dg-num{fill:var(--ink)} .dg-numt{fill:var(--panel);font-size:11px;font-weight:800;text-anchor:middle}
+.dg-a{fill:none;stroke:var(--ink-3);stroke-width:1.6}
+.dg-ah{fill:var(--ink-3)}
+.dg-l{fill:var(--ink-2);font-size:11.5px;font-weight:700;text-anchor:middle}
+.dg-l.yes{fill:var(--s4)} .dg-l.no{fill:var(--ink-3)} .dg-l.loop{fill:var(--pri)}
+.dg-a.loop{stroke:var(--pri);stroke-dasharray:5 4}
+.dg-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);margin:10px 4px 2px}
+.dg-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;border:2px solid;vertical-align:-2px;margin-right:5px}
+.dg-steps{display:none;margin:18px 0 0;padding:0;list-style:none;counter-reset:st}
+.dg-steps li{position:relative;padding:10px 12px 10px 46px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px}
+.dg-steps li:before{counter-increment:st;content:counter(st);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--panel);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dg-steps b{display:block;font-size:14px}
+.dg-steps span{font-size:12.5px;color:var(--ink-2)}
+.dg-steps em{font-style:normal;font-size:11px;font-weight:800;color:var(--pri);margin-right:6px}
+.dg-steps li.br{border-style:dashed;padding-left:12px} .dg-steps li.br:before{display:none}
+@media (max-width:760px){.dg-wrap{display:none}.dg-steps{display:block}}
+.wx-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wx-ctl input[type=search]{flex:1 1 220px;min-width:180px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 12px;font:inherit;font-size:13px;outline:none}
+.wx-ctl input[type=search]:focus{border-color:var(--pri)}
+.wx-ctl select{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font:inherit;font-size:13px}
+.wx-chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-2);cursor:pointer}
+.wx-t tbody tr[data-id]{cursor:pointer}
+.wx-t tbody tr[data-id]:hover td{background:var(--panel-2)}
+.wx-t{min-width:960px}
+.wx-t td{vertical-align:middle}
+.wx-t .chip,.wx-t .pill{white-space:nowrap}
+.wx-t td:nth-child(3){white-space:nowrap}
+.wx-star{border:0;background:none;font-size:17px;color:var(--ink-3);cursor:pointer;padding:0 4px}
+.wx-star.on{color:var(--s3)}
+.wx-tags .chip{margin:1px 2px 1px 0}
 @media print{.gnav,.gfoot{display:none}}
 </style>
 </head>
@@ -382,6 +423,7 @@ a.s-card:hover{border-color:var(--pri)}
     <a class="brand" href="#/home" title="홈"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 34" class="logo" role="img" aria-label="WEBTOON STATION" shape-rendering="crispEdges"><rect x="4" y="2" width="24" height="2" fill="#3D4CB5"/><rect x="2" y="4" width="28" height="2" fill="#3D4CB5"/><rect x="2" y="6" width="18" height="2" fill="#3D4CB5"/><rect x="20" y="6" width="4" height="2" fill="#F2B35A"/><rect x="24" y="6" width="6" height="2" fill="#3D4CB5"/><rect x="2" y="8" width="18" height="2" fill="#3D4CB5"/><rect x="20" y="8" width="4" height="2" fill="#F2B35A"/><rect x="24" y="8" width="6" height="2" fill="#3D4CB5"/><rect x="2" y="10" width="18" height="2" fill="#3D4CB5"/><rect x="20" y="10" width="4" height="2" fill="#F2B35A"/><rect x="24" y="10" width="6" height="2" fill="#3D4CB5"/><rect x="2" y="12" width="12" height="2" fill="#3D4CB5"/><rect x="14" y="12" width="4" height="2" fill="#3CCFC3"/><rect x="18" y="12" width="2" height="2" fill="#3D4CB5"/><rect x="20" y="12" width="4" height="2" fill="#F2B35A"/><rect x="24" y="12" width="6" height="2" fill="#3D4CB5"/><rect x="2" y="14" width="12" height="2" fill="#3D4CB5"/><rect x="14" y="14" width="4" height="2" fill="#3CCFC3"/><rect x="18" y="14" width="2" height="2" fill="#3D4CB5"/><rect x="20" y="14" width="4" height="2" fill="#F2B35A"/><rect x="24" y="14" width="6" height="2" fill="#3D4CB5"/><rect x="2" y="16" width="6" height="2" fill="#3D4CB5"/><rect x="8" y="16" width="4" height="2" fill="#FFFFFF"/><rect x="12" y="16" width="2" height="2" fill="#3D4CB5"/><rect x="14" y="16" width="4" height="2" fill="#3CCFC3"/><rect x="18" y="16" width="2" height="2" fill="#3D4CB5"/><rect x="20" y="16" width="4" height="2" fill="#F2B35A"/><rect x="24" y="16" width="6" height="2" fill="#3D4CB5"/><rect x="2" y="18" width="6" height="2" fill="#3D4CB5"/><rect x="8" y="18" width="4" height="2" fill="#FFFFFF"/><rect x="12" y="18" width="2" height="2" fill="#3D4CB5"/><rect x="14" y="18" width="4" height="2" fill="#3CCFC3"/><rect x="18" y="18" width="2" height="2" fill="#3D4CB5"/><rect x="20" y="18" width="4" height="2" fill="#F2B35A"/><rect x="24" y="18" width="6" height="2" fill="#3D4CB5"/><rect x="2" y="20" width="6" height="2" fill="#3D4CB5"/><rect x="8" y="20" width="4" height="2" fill="#FFFFFF"/><rect x="12" y="20" width="2" height="2" fill="#3D4CB5"/><rect x="14" y="20" width="4" height="2" fill="#3CCFC3"/><rect x="18" y="20" width="2" height="2" fill="#3D4CB5"/><rect x="20" y="20" width="4" height="2" fill="#F2B35A"/><rect x="24" y="20" width="6" height="2" fill="#3D4CB5"/><rect x="2" y="22" width="6" height="2" fill="#3D4CB5"/><rect x="8" y="22" width="4" height="2" fill="#FFFFFF"/><rect x="12" y="22" width="2" height="2" fill="#3D4CB5"/><rect x="14" y="22" width="4" height="2" fill="#3CCFC3"/><rect x="18" y="22" width="2" height="2" fill="#3D4CB5"/><rect x="20" y="22" width="4" height="2" fill="#F2B35A"/><rect x="24" y="22" width="6" height="2" fill="#3D4CB5"/><rect x="2" y="24" width="28" height="2" fill="#3D4CB5"/><rect x="4" y="26" width="24" height="2" fill="#3D4CB5"/><rect x="4" y="28" width="6" height="2" fill="#3D4CB5"/><rect x="4" y="30" width="4" height="2" fill="#3D4CB5"/><rect x="42" y="2" width="2" height="2" style="fill:var(--ink)"/><rect x="50" y="2" width="2" height="2" style="fill:var(--ink)"/><rect x="54" y="2" width="10" height="2" style="fill:var(--ink)"/><rect x="66" y="2" width="8" height="2" style="fill:var(--ink)"/><rect x="78" y="2" width="10" height="2" style="fill:var(--ink)"/><rect x="92" y="2" width="6" height="2" style="fill:var(--ink)"/><rect x="104" y="2" width="6" height="2" style="fill:var(--ink)"/><rect x="114" y="2" width="2" height="2" style="fill:var(--ink)"/><rect x="122" y="2" width="2" height="2" style="fill:var(--ink)"/><rect x="42" y="4" width="2" height="2" style="fill:var(--ink)"/><rect x="50" y="4" width="2" height="2" style="fill:var(--ink)"/><rect x="54" y="4" width="2" height="2" style="fill:var(--ink)"/><rect x="66" y="4" width="2" height="2" style="fill:var(--ink)"/><rect x="74" y="4" width="2" height="2" style="fill:var(--ink)"/><rect x="82" y="4" width="2" height="2" style="fill:var(--ink)"/><rect x="90" y="4" width="2" height="2" style="fill:var(--ink)"/><rect x="98" y="4" width="2" height="2" style="fill:var(--ink)"/><rect x="102" y="4" width="2" height="2" style="fill:var(--ink)"/><rect x="110" y="4" width="2" height="2" style="fill:var(--ink)"/><rect x="114" y="4" width="4" height="2" style="fill:var(--ink)"/><rect x="122" y="4" width="2" height="2" style="fill:var(--ink)"/><rect x="42" y="6" width="2" height="2" style="fill:var(--ink)"/><rect x="50" y="6" width="2" height="2" style="fill:var(--ink)"/><rect x="54" y="6" width="2" height="2" style="fill:var(--ink)"/><rect x="66" y="6" width="2" height="2" style="fill:var(--ink)"/><rect x="74" y="6" width="2" height="2" style="fill:var(--ink)"/><rect x="82" y="6" width="2" height="2" style="fill:var(--ink)"/><rect x="90" y="6" width="2" height="2" style="fill:var(--ink)"/><rect x="98" y="6" width="2" height="2" style="fill:var(--ink)"/><rect x="102" y="6" width="2" height="2" style="fill:var(--ink)"/><rect x="110" y="6" width="2" height="2" style="fill:var(--ink)"/><rect x="114" y="6" width="4" height="2" style="fill:var(--ink)"/><rect x="122" y="6" width="2" height="2" style="fill:var(--ink)"/><rect x="42" y="8" width="2" height="2" style="fill:var(--ink)"/><rect x="46" y="8" width="2" height="2" style="fill:var(--ink)"/><rect x="50" y="8" width="2" height="2" style="fill:var(--ink)"/><rect x="54" y="8" width="8" height="2" style="fill:var(--ink)"/><rect x="66" y="8" width="8" height="2" style="fill:var(--ink)"/><rect x="82" y="8" width="2" height="2" style="fill:var(--ink)"/><rect x="90" y="8" width="2" height="2" style="fill:var(--ink)"/><rect x="98" y="8" width="2" height="2" style="fill:var(--ink)"/><rect x="102" y="8" width="2" height="2" style="fill:var(--ink)"/><rect x="110" y="8" width="2" height="2" style="fill:var(--ink)"/><rect x="114" y="8" width="2" height="2" style="fill:var(--ink)"/><rect x="118" y="8" width="2" height="2" style="fill:var(--ink)"/><rect x="122" y="8" width="2" height="2" style="fill:var(--ink)"/><rect x="42" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="46" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="50" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="54" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="66" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="74" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="82" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="90" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="98" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="102" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="110" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="114" y="10" width="2" height="2" style="fill:var(--ink)"/><rect x="120" y="10" width="4" height="2" style="fill:var(--ink)"/><rect x="42" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="46" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="50" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="54" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="66" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="74" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="82" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="90" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="98" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="102" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="110" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="114" y="12" width="2" height="2" style="fill:var(--ink)"/><rect x="120" y="12" width="4" height="2" style="fill:var(--ink)"/><rect x="44" y="14" width="2" height="2" style="fill:var(--ink)"/><rect x="48" y="14" width="2" height="2" style="fill:var(--ink)"/><rect x="54" y="14" width="10" height="2" style="fill:var(--ink)"/><rect x="66" y="14" width="8" height="2" style="fill:var(--ink)"/><rect x="82" y="14" width="2" height="2" style="fill:var(--ink)"/><rect x="92" y="14" width="6" height="2" style="fill:var(--ink)"/><rect x="104" y="14" width="6" height="2" style="fill:var(--ink)"/><rect x="114" y="14" width="2" height="2" style="fill:var(--ink)"/><rect x="122" y="14" width="2" height="2" style="fill:var(--ink)"/><rect x="44" y="20" width="8" height="2" style="fill:var(--pri)"/><rect x="54" y="20" width="10" height="2" style="fill:var(--pri)"/><rect x="68" y="20" width="6" height="2" style="fill:var(--pri)"/><rect x="78" y="20" width="10" height="2" style="fill:var(--pri)"/><rect x="90" y="20" width="6" height="2" style="fill:var(--pri)"/><rect x="100" y="20" width="6" height="2" style="fill:var(--pri)"/><rect x="110" y="20" width="2" height="2" style="fill:var(--pri)"/><rect x="118" y="20" width="2" height="2" style="fill:var(--pri)"/><rect x="42" y="22" width="2" height="2" style="fill:var(--pri)"/><rect x="58" y="22" width="2" height="2" style="fill:var(--pri)"/><rect x="66" y="22" width="2" height="2" style="fill:var(--pri)"/><rect x="74" y="22" width="2" height="2" style="fill:var(--pri)"/><rect x="82" y="22" width="2" height="2" style="fill:var(--pri)"/><rect x="92" y="22" width="2" height="2" style="fill:var(--pri)"/><rect x="98" y="22" width="2" height="2" style="fill:var(--pri)"/><rect x="106" y="22" width="2" height="2" style="fill:var(--pri)"/><rect x="110" y="22" width="4" height="2" style="fill:var(--pri)"/><rect x="118" y="22" width="2" height="2" style="fill:var(--pri)"/><rect x="42" y="24" width="2" height="2" style="fill:var(--pri)"/><rect x="58" y="24" width="2" height="2" style="fill:var(--pri)"/><rect x="66" y="24" width="2" height="2" style="fill:var(--pri)"/><rect x="74" y="24" width="2" height="2" style="fill:var(--pri)"/><rect x="82" y="24" width="2" height="2" style="fill:var(--pri)"/><rect x="92" y="24" width="2" height="2" style="fill:var(--pri)"/><rect x="98" y="24" width="2" height="2" style="fill:var(--pri)"/><rect x="106" y="24" width="2" height="2" style="fill:var(--pri)"/><rect x="110" y="24" width="4" height="2" style="fill:var(--pri)"/><rect x="118" y="24" width="2" height="2" style="fill:var(--pri)"/><rect x="44" y="26" width="6" height="2" style="fill:var(--pri)"/><rect x="58" y="26" width="2" height="2" style="fill:var(--pri)"/><rect x="66" y="26" width="10" height="2" style="fill:var(--pri)"/><rect x="82" y="26" width="2" height="2" style="fill:var(--pri)"/><rect x="92" y="26" width="2" height="2" style="fill:var(--pri)"/><rect x="98" y="26" width="2" height="2" style="fill:var(--pri)"/><rect x="106" y="26" width="2" height="2" style="fill:var(--pri)"/><rect x="110" y="26" width="2" height="2" style="fill:var(--pri)"/><rect x="114" y="26" width="2" height="2" style="fill:var(--pri)"/><rect x="118" y="26" width="2" height="2" style="fill:var(--pri)"/><rect x="50" y="28" width="2" height="2" style="fill:var(--pri)"/><rect x="58" y="28" width="2" height="2" style="fill:var(--pri)"/><rect x="66" y="28" width="2" height="2" style="fill:var(--pri)"/><rect x="74" y="28" width="2" height="2" style="fill:var(--pri)"/><rect x="82" y="28" width="2" height="2" style="fill:var(--pri)"/><rect x="92" y="28" width="2" height="2" style="fill:var(--pri)"/><rect x="98" y="28" width="2" height="2" style="fill:var(--pri)"/><rect x="106" y="28" width="2" height="2" style="fill:var(--pri)"/><rect x="110" y="28" width="2" height="2" style="fill:var(--pri)"/><rect x="116" y="28" width="4" height="2" style="fill:var(--pri)"/><rect x="50" y="30" width="2" height="2" style="fill:var(--pri)"/><rect x="58" y="30" width="2" height="2" style="fill:var(--pri)"/><rect x="66" y="30" width="2" height="2" style="fill:var(--pri)"/><rect x="74" y="30" width="2" height="2" style="fill:var(--pri)"/><rect x="82" y="30" width="2" height="2" style="fill:var(--pri)"/><rect x="92" y="30" width="2" height="2" style="fill:var(--pri)"/><rect x="98" y="30" width="2" height="2" style="fill:var(--pri)"/><rect x="106" y="30" width="2" height="2" style="fill:var(--pri)"/><rect x="110" y="30" width="2" height="2" style="fill:var(--pri)"/><rect x="116" y="30" width="4" height="2" style="fill:var(--pri)"/><rect x="42" y="32" width="8" height="2" style="fill:var(--pri)"/><rect x="58" y="32" width="2" height="2" style="fill:var(--pri)"/><rect x="66" y="32" width="2" height="2" style="fill:var(--pri)"/><rect x="74" y="32" width="2" height="2" style="fill:var(--pri)"/><rect x="82" y="32" width="2" height="2" style="fill:var(--pri)"/><rect x="90" y="32" width="6" height="2" style="fill:var(--pri)"/><rect x="100" y="32" width="6" height="2" style="fill:var(--pri)"/><rect x="110" y="32" width="2" height="2" style="fill:var(--pri)"/><rect x="118" y="32" width="2" height="2" style="fill:var(--pri)"/></svg><span>독자 유지력 조기진단</span></a>
     <nav class="nav" id="nav">
       <a href="#/home" data-r="home"><span class="k">01</span>홈</a>
+      <a href="#/works" data-r="works"><span class="k">IX</span>작품 인덱스</a>
       <a href="#/work" data-r="work"><span class="k">F1</span>작품 진단</a>
       <a href="#/monitor" data-r="monitor"><span class="k">F2</span>72h 모니터</a>
       <a href="#/fandom" data-r="fandom"><span class="k">F3</span>팬덤 구조</a>
@@ -1220,6 +1262,93 @@ function exportActions(){
 /* ════════════════════════════════════════════════════════════
    시장 · 벤치마크 (기존 기술통계 + R1)
    ════════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   작품 인덱스 — 전체 작품 검색 · 필터 · 정렬
+   ════════════════════════════════════════════════════════════ */
+S.wx = S.wx || { q:'', day:'', tier:'', tag:'', alert:'', watch:false, sort:'interest', dir:-1, page:0 };
+const WX_PAGE = 50;
+function wxRows(){
+  const f = S.wx, q = f.q.trim().toLowerCase();
+  let rows = S.list.map(w => ({ w, m:M(w.id) }));
+  if (q) rows = rows.filter(({w}) => (w.title+' '+(w.author||'')+' '+w.tags.join(' ')).toLowerCase().includes(q));
+  if (f.day) rows = rows.filter(({w}) => w.days.includes(f.day));
+  if (f.tier!=='') rows = rows.filter(({m}) => m.tier===+f.tier);
+  if (f.tag) rows = rows.filter(({w}) => w.tags.includes(f.tag));
+  if (f.watch) rows = rows.filter(({w}) => S.watch.includes(w.id));
+  if (f.alert==='any') rows = rows.filter(({m}) => m.alerts.length);
+  if (f.alert==='high') rows = rows.filter(({m}) => m.alerts.some(a=>a.level==='고위험'));
+  if (f.alert==='below') rows = rows.filter(({m}) => m.bench && m.gap<0);
+  if (f.alert==='ok') rows = rows.filter(({m}) => m.bench && m.gap>=0);
+  const key = { title:({w})=>w.title, rank:({m})=>m.ri? m.ri.p : NaN, ret:({m})=>m.R.v, gap:({m})=>m.bench? m.gap : NaN,
+    interest:({w})=>w.interest, delta:({w})=>w.interestDelta, eps:({w})=>w.free.length, alerts:({m})=>m.alerts.length }[f.sort];
+  rows.sort((a,b) => { const x=key(a), y=key(b);
+    if (typeof x==='string') return f.dir*x.localeCompare(y,'ko');
+    const fx=isFinite(x), fy=isFinite(y); if (fx!==fy) return fx? -1 : 1; return f.dir*((x||0)-(y||0)); });
+  return rows;
+}
+function renderWorks(){
+  document.title = 'WEBTOON STATION · 작품 인덱스';
+  const tagCnt = {}; S.list.forEach(w=>w.tags.forEach(t=>tagCnt[t]=(tagCnt[t]||0)+1));
+  const tags = Object.entries(tagCnt).sort((a,b)=>b[1]-a[1]).slice(0,60).map(x=>x[0]);
+  const f = S.wx;
+  $('#view').innerHTML = `
+  <div class="ph"><div><div class="crumb">IX · 작품 인덱스</div><h1>작품 인덱스</h1><div class="sub">${S.list.length.toLocaleString()}작품 · 수집 ${esc(S.snap)}${S.prevSnap?` · 관심 증감은 ${esc(S.prevSnap)} 대비`:''} · 행을 누르면 작품 진단으로 이동</div></div></div>
+  <div class="card">
+    <div class="wx-ctl">
+      <input id="wxQ" type="search" placeholder="작품명 · 작가 · 해시태그" value="${esc(f.q)}">
+      <div class="seg" id="wxDay"><button data-d="" class="${!f.day?'on':''}">전체</button>${DAYS.map(d=>`<button data-d="${d}" class="${f.day===d?'on':''}">${d}</button>`).join('')}</div>
+      <select id="wxTier"><option value="">순위구간 전체</option>${TIERS.map((t,i)=>`<option value="${i}" ${String(f.tier)===String(i)?'selected':''}>${t}</option>`).join('')}</select>
+      <select id="wxTag"><option value="">해시태그 전체</option>${tags.map(t=>`<option ${f.tag===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+      <select id="wxAlert"><option value="">경보 전체</option><option value="any" ${f.alert==='any'?'selected':''}>경보 있음</option><option value="high" ${f.alert==='high'?'selected':''}>고위험</option><option value="below" ${f.alert==='below'?'selected':''}>벤치 미달</option><option value="ok" ${f.alert==='ok'?'selected':''}>벤치 이상</option></select>
+      <label class="wx-chk"><input type="checkbox" id="wxWatch" ${f.watch?'checked':''}> 관심 작품만</label>
+      <div class="sp"></div><button class="btn sm" id="wxReset">초기화</button><button class="btn sm" id="wxCsv">CSV ⤓</button>
+    </div>
+    <div id="wxBody"></div>
+  </div>`;
+  const body = () => {
+    const rows = wxRows(), pages = Math.max(1, Math.ceil(rows.length/WX_PAGE)); f.page = Math.min(f.page, pages-1);
+    const R = rows.slice(f.page*WX_PAGE, (f.page+1)*WX_PAGE);
+    const rets = rows.map(r=>r.m.R.v).filter(isFinite), below = rows.filter(r=>r.m.bench && r.m.gap<0).length;
+    const th = (k,l,r='') => `<th class="sort ${r}" data-s="${k}">${l}${f.sort===k?(f.dir>0?' ▲':' ▼'):''}</th>`;
+    $('#wxBody').innerHTML = `
+      <div class="row mt" style="gap:14px;font-size:13px;color:var(--ink-2)"><span><b style="color:var(--ink)">${rows.length.toLocaleString()}</b>작품</span><span>유지율 중앙값 <b style="color:var(--ink)">${pct(median(rets))}</b></span><span>벤치 미달 <b class="down">${below}</b></span><span>경보 <b style="color:var(--ink)">${rows.filter(r=>r.m.alerts.length).length}</b></span></div>
+      <div style="overflow-x:auto;margin-top:8px"><table class="t wx-t"><thead><tr><th></th>${th('title','작품')}${th('rank','요일 · 순위')}<th>순위구간</th>${th('ret','참여 유지율','r')}${th('gap','벤치 대비','r')}${th('interest','관심수','r')}${th('delta','관심 증감','r')}${th('eps','무료 회차','r')}${th('alerts','경보')}<th>해시태그</th></tr></thead><tbody>
+      ${R.map(({w,m})=>`<tr data-id="${w.id}">
+        <td><button class="wx-star ${S.watch.includes(w.id)?'on':''}" data-w="${w.id}" title="관심 작품">${S.watch.includes(w.id)?'★':'☆'}</button></td>
+        <td><b>${esc(w.title)}</b>${w.adult?' <span class="pill bad" style="font-size:10px;padding:0 5px">19</span>':''}<br><small class="muted">${esc(w.author||'')}</small></td>
+        <td class="num">${rankLabel(m)}</td><td>${m.tier!=null?`<span class="chip">${TIER_SHORT[m.tier]}</span>`:'<span class="muted">—</span>'}</td>
+        <td class="r num"><b>${pct(m.R.v)}</b></td><td class="r">${isFinite(m.R.v)?gapPill(m):'<span class="muted">—</span>'}</td>
+        <td class="r num">${fmtK(w.interest)}</td><td class="r num ${w.interestDelta>=0?'up':'down'}">${isFinite(w.interestDelta)?(w.interestDelta>=0?'+':'−')+fmtK(Math.abs(w.interestDelta)):'<span class="muted">—</span>'}</td>
+        <td class="r num">${w.free.length}</td>
+        <td>${m.alerts.length? m.alerts.slice(0,2).map(a=>`<span class="pill ${LVL[a.level]}">${a.level}</span>`).join(' ') : '<span class="muted">—</span>'}</td>
+        <td class="wx-tags">${w.tags.slice(0,3).map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</td></tr>`).join('') || `<tr><td colspan="11"><div class="empty">조건에 맞는 작품이 없습니다.</div></td></tr>`}
+      </tbody></table></div>
+      <div class="row mt" style="justify-content:center;gap:10px"><button class="btn sm" id="wxPrev" ${f.page<=0?'disabled':''}>← 이전</button><span class="muted" style="font-size:13px">${f.page+1} / ${pages}</span><button class="btn sm" id="wxNext" ${f.page>=pages-1?'disabled':''}>다음 →</button></div>`;
+    document.querySelectorAll('.wx-t th.sort').forEach(h => h.onclick = () => { const k=h.dataset.s; if (f.sort===k) f.dir*=-1; else { f.sort=k; f.dir = k==='title'||k==='rank' ? 1 : -1; } f.page=0; body(); });
+    document.querySelectorAll('.wx-t tbody tr[data-id]').forEach(tr => tr.onclick = ev => { if (ev.target.closest('.wx-star')) return; location.hash = `#/work/${tr.dataset.id}`; });
+    document.querySelectorAll('.wx-star').forEach(b => b.onclick = () => { const id=b.dataset.w, on=S.watch.includes(id);
+      if (!on && S.watch.length>=CFG.WATCH_MAX) return toast(`관심 작품은 최대 ${CFG.WATCH_MAX}편까지 등록할 수 있습니다`);
+      setWatch(on ? S.watch.filter(x=>x!==id) : [...S.watch, id]); toast(on?'관심 작품에서 해제했습니다':'관심 작품에 추가했습니다'); body(); });
+    $('#wxPrev').onclick = () => { f.page--; body(); $('#wxBody').scrollIntoView({block:'start'}); };
+    $('#wxNext').onclick = () => { f.page++; body(); $('#wxBody').scrollIntoView({block:'start'}); };
+  };
+  const upd = (k, v) => { f[k]=v; f.page=0; body(); };
+  let tq; $('#wxQ').oninput = e => { clearTimeout(tq); tq = setTimeout(()=>upd('q', e.target.value), 150); };
+  document.querySelectorAll('#wxDay button').forEach(b => b.onclick = () => { document.querySelectorAll('#wxDay button').forEach(x=>x.classList.toggle('on', x===b)); upd('day', b.dataset.d); });
+  $('#wxTier').onchange = e => upd('tier', e.target.value);
+  $('#wxTag').onchange = e => upd('tag', e.target.value);
+  $('#wxAlert').onchange = e => upd('alert', e.target.value);
+  $('#wxWatch').onchange = e => upd('watch', e.target.checked);
+  $('#wxReset').onclick = () => { S.wx = { q:'', day:'', tier:'', tag:'', alert:'', watch:false, sort:'interest', dir:-1, page:0 }; renderWorks(); };
+  $('#wxCsv').onclick = () => {
+    const rows = wxRows(), q = v => `"${String(v??'').replace(/"/g,'""')}"`;
+    const lines = [['웹툰 ID','작품','작가','요일','순위','순위구간','참여 유지율(%)','벤치 대비(%p)','관심수','관심 증감','무료 회차','경보','해시태그','성인'].join(',')]
+      .concat(rows.map(({w,m}) => [w.id, w.title, w.author, w.days.join('/'), m.ri?m.ri.rank:'', m.tier!=null?TIERS[m.tier]:'', isFinite(m.R.v)?(m.R.v*100).toFixed(1):'', m.bench?(m.gap*100).toFixed(1):'', w.interest, isFinite(w.interestDelta)?w.interestDelta:'', w.free.length, m.alerts.map(a=>a.level).join('/'), w.tags.join(' '), w.adult?'Y':''].map(q).join(',')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')], {type:'text/csv'})); a.download = `webtoon_index_${S.snap}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  };
+  body();
+}
+
 function renderMarket(){
   document.title = 'WEBTOON STATION · 시장 · 벤치마크';
   const ws = S.list, ints = ws.map(w=>w.interest).filter(isFinite), eps = ws.map(w=>w.totalEp).filter(isFinite);
@@ -1791,7 +1920,24 @@ function renderIntro(){
     </div></section></div>
   <div class="sw"><section class="s-sec"><div class="s-eyebrow">How</div><h2 class="s-h2">경보가 뜬 작품의 급변 회차만 검토합니다</h2>
     <p class="s-lead">정상 작품은 주간 리포트로 끝나고, 벤치마크에 못 미치는 작품만 PD의 시간을 씁니다.</p>
-    <div class="s-flow"><span>회차 반응 수집</span><i>→</i><span>참여 유지율 산출</span><i>→</i><span>동일 요일·순위권 비교</span><i>→</i><span>경보</span><i>→</i><span>급변 회차 검토</span><i>→</i><span>조치</span><i>→</i><span>72h 재측정</span></div>
+    <div class="dg-wrap"><svg class="dg" viewBox="0 0 1060 430" role="img" aria-label="웹툰 스테이션 진단 흐름도"><defs><marker id="dgArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-ah"/></marker></defs><rect class="dg-lane" x="0" y="0" width="1060" height="150"/><text class="dg-lt" x="40" y="80.0">시스템</text><rect class="dg-lane" x="0" y="150" width="1060" height="150"/><text class="dg-lt" x="40" y="230.0">PD</text><rect class="dg-lane" x="0" y="300" width="1060" height="130"/><text class="dg-lt" x="40" y="370.0">작가</text><line class="dg-sep" x1="80" y1="0" x2="80" y2="430"/><g class="dg-sys"><rect x="95.0" y="42.0" width="150" height="66" rx="12"/><text class="dg-t" x="170" y="70">반응 수집</text><text class="dg-s" x="170" y="90">월 1회 전수 · 3h·24h·72h</text></g><circle class="dg-num" cx="97.0" cy="44.0" r="11"/><text class="dg-numt" x="97.0" y="48.0">1</text><g class="dg-sys"><rect x="270.0" y="42.0" width="150" height="66" rx="12"/><text class="dg-t" x="345" y="70">지표 산출</text><text class="dg-s" x="345" y="90">참여 유지율 · 댓글참여도</text></g><circle class="dg-num" cx="272.0" cy="44.0" r="11"/><text class="dg-numt" x="272.0" y="48.0">2</text><g class="dg-d"><path d="M520,27 L602,75 L520,123 L438,75 Z"/><text class="dg-t" x="520" y="71">동일 요일·순위권</text><text class="dg-s" x="520" y="89">중앙값보다 낮은가?</text></g><g class="dg-ok"><rect x="850.0" y="42.0" width="150" height="66" rx="12"/><text class="dg-t" x="925" y="70">주간 리포트</text><text class="dg-s" x="925" y="90">정상 · 변화만 요약</text></g><g class="dg-al"><rect x="655.0" y="42.0" width="150" height="66" rx="12"/><text class="dg-t" x="730" y="70">경보 등급 판정</text><text class="dg-s" x="730" y="90">주의 · 고위험</text></g><circle class="dg-num" cx="657.0" cy="44.0" r="11"/><text class="dg-numt" x="657.0" y="48.0">3</text><g class="dg-p"><rect x="655.0" y="192.0" width="150" height="66" rx="12"/><text class="dg-t" x="730" y="220">급변 회차 선별</text><text class="dg-s" x="730" y="240">54화 → 검토 5화</text></g><circle class="dg-num" cx="657.0" cy="194.0" r="11"/><text class="dg-numt" x="657.0" y="198.0">4</text><g class="dg-p"><rect x="445.0" y="192.0" width="150" height="66" rx="12"/><text class="dg-t" x="520" y="220">정성 검토</text><text class="dg-s" x="520" y="240">베댓 · 결제언급 · 전개</text></g><circle class="dg-num" cx="447.0" cy="194.0" r="11"/><text class="dg-numt" x="447.0" y="198.0">5</text><g class="dg-p"><rect x="270.0" y="192.0" width="150" height="66" rx="12"/><text class="dg-t" x="345" y="220">조치 결정</text><text class="dg-s" x="345" y="240">끊기 · 썸네일 · 연참</text></g><circle class="dg-num" cx="272.0" cy="194.0" r="11"/><text class="dg-numt" x="272.0" y="198.0">6</text><g class="dg-w"><rect x="270.0" y="332.0" width="150" height="66" rx="12"/><text class="dg-t" x="345" y="360">콘티 · 원고 반영</text><text class="dg-s" x="345" y="380">작가와 같은 숫자로 협의</text></g><circle class="dg-num" cx="272.0" cy="334.0" r="11"/><text class="dg-numt" x="272.0" y="338.0">7</text><g class="dg-w"><rect x="95.0" y="332.0" width="150" height="66" rx="12"/><text class="dg-t" x="170" y="360">다음 회차 공개</text><text class="dg-s" x="170" y="380">PD · 작가 → 플랫폼</text></g><path class="dg-a " d="M245.0,75 L266.0,75" marker-end="url(#dgArr)"/><path class="dg-a " d="M420.0,75 L434,75" marker-end="url(#dgArr)"/><path class="dg-a no" d="M520,27 L520,18 L925,18 L925,38.0" marker-end="url(#dgArr)"/><text class="dg-l no" x="722.5" y="12">아니오 → 정상</text><path class="dg-a yes" d="M602,75 L651.0,75" marker-end="url(#dgArr)"/><text class="dg-l yes" x="628" y="66">예</text><path class="dg-a " d="M730,108.0 L730,188.0" marker-end="url(#dgArr)"/><path class="dg-a " d="M655.0,225 L599.0,225" marker-end="url(#dgArr)"/><path class="dg-a " d="M445.0,225 L424.0,225" marker-end="url(#dgArr)"/><path class="dg-a " d="M345,258.0 L345,328.0" marker-end="url(#dgArr)"/><path class="dg-a " d="M270.0,365 L249.0,365" marker-end="url(#dgArr)"/><path class="dg-a " d="M170,332.0 L170,112.0" marker-end="url(#dgArr)"/><text class="dg-l loop" style="text-anchor:start" x="180" y="214.0">72h 재측정</text><text class="dg-l loop" style="text-anchor:start" x="180" y="230.0">같은 산식</text></svg>
+      <div class="dg-legend"><span><i style="border-color:var(--pri)"></i>시스템 자동</span><span><i style="border-color:var(--s4)"></i>경보</span><span><i style="border-color:var(--s2)"></i>PD 검토 · 결정</span><span><i style="border-color:var(--s3)"></i>작가 협업</span><span><i style="border-color:var(--line-2);border-style:dashed"></i>정상 작품은 여기서 종료</span></div></div>
+    <ol class="dg-steps">
+      <li><em>시스템</em><b>반응 수집</b><span>월 1회 전 작품 전 회차 수집, 회차 공개 후 3h · 24h · 72h 추적</span></li>
+      <li><em>시스템</em><b>지표 산출</b><span>참여 유지율(후반 20% ÷ 초반 20% 별점 참여), 댓글참여도, 호응률</span></li>
+      <li><em>시스템</em><b>동일 요일·순위권과 비교</b><span>중앙값 이상이면 주간 리포트로 끝, 미만이면 경보</span></li>
+      <li><em>시스템</em><b>경보 등급 판정</b><span>중앙값 미만 = 주의, 미리보기 호응까지 떨어지면 고위험</span></li>
+      <li><em>PD</em><b>급변 회차 선별</b><span>댓글 급증 · 참여와 댓글 동시 하락 · 결제언급 상위 회차만 (54화 → 5화)</span></li>
+      <li><em>PD</em><b>정성 검토 → 조치 결정</b><span>베스트 댓글·결제언급으로 원인 확인 후 회차 끊기 · 썸네일 · 연참</span></li>
+      <li><em>작가</em><b>콘티 · 원고 반영</b><span>PD와 작가가 같은 숫자로 협의해 다음 회차에 반영</span></li>
+      <li class="br"><b>다음 회차 공개 → 72h 재측정</b><span>같은 산식으로 다시 측정해 조치 전후 유지율 비교, 1번으로 돌아감</span></li>
+    </ol>
+    <div class="s-grid c4" style="margin-top:16px">
+      <div class="s-card"><div class="k">언제 경보가 뜨나</div><p>참여 유지율이 같은 요일·같은 순위구간 작품의 중앙값보다 낮을 때. 유료 미리보기 반응까지 꺾이면 고위험입니다.</p></div>
+      <div class="s-card"><div class="k">무엇을 보나</div><p>전 회차가 아니라 시스템이 고른 급변 회차만 봅니다. 사례 작품은 54화 중 5화로 줄었습니다.</p></div>
+      <div class="s-card"><div class="k">무엇을 하나</div><p>회차 끊기 위치 조정, 썸네일 교체, 연참, 프로모션처럼 PD가 바로 할 수 있는 조치로 이어집니다.</p></div>
+      <div class="s-card"><div class="k">어떻게 확인하나</div><p>다음 회차 공개 72시간 뒤 같은 산식으로 다시 재서, 조치 전후 유지율을 비교합니다.</p></div>
+    </div>
   </section></div>
   <div class="sw"><section class="s-sec"><div class="s-eyebrow">Features</div><h2 class="s-h2">대시보드 구성</h2>
     <div class="s-grid c3" style="margin-top:18px">${feats.map(f=>`<a class="s-card" href="${f[3]}"><div class="k">${f[0]}</div><h3>${esc(f[1])}</h3><p>${esc(f[2])}</p></a>`).join('')}</div>
@@ -1924,7 +2070,7 @@ function route(){
   document.querySelectorAll('#nav a[data-r]').forEach(x=>{ const k=x.dataset.r; if (['work','monitor','fandom','episodes','analysis'].includes(k)) x.href = `#/${k}/${curId()}`; });
   if (!['work','monitor','fandom','episodes','analysis','ts-guide','test-guide'].includes(r)) document.title = 'WEBTOON STATION · 독자 유지력 조기진단';
   if (r!=='analysis') A.range = null;
-  ({ home:renderHome, work:()=>renderWork(a), monitor:()=>renderMonitor(a,b), fandom:()=>renderFandom(a,b), episodes:()=>renderEpisodes(a,b), report:renderReport, market:renderMarket,
+  ({ home:renderHome, work:()=>renderWork(a), monitor:()=>renderMonitor(a,b), fandom:()=>renderFandom(a,b), episodes:()=>renderEpisodes(a,b), report:renderReport, market:renderMarket, works:renderWorks,
      analysis:()=>renderAnalysis(a), 'ts-guide':()=>renderTsGuide(a||curId(), b), 'test-guide':()=>renderTestGuide(a||curId()) }[r] || renderHome)();
   if (moved) window.scrollTo({top:0});
 }
