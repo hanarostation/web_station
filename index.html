@@ -203,6 +203,13 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 .chipbtn i{width:10px;height:10px;border-radius:3px;background:var(--line)}
 .chipbtn.on{color:var(--ink);border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--panel));font-weight:600}
 .chipbtn.on i{background:var(--c)}
+.qsw{border-top:1px solid var(--line-2);padding-top:14px}
+.qsg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.qs .l{font-size:11px;color:var(--ink-3);font-weight:600}
+.qs .v{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.qs .s{font-size:11px;color:var(--ink-2);line-height:1.4}
+@media (max-width:1100px){.qsg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dotc{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -803,9 +810,10 @@ function renderWork(id){
         : '<div class="empty mt">순위가 수집되지 않아 동일 순위권 비교를 할 수 없습니다.</div>'}`
       : `<div class="empty">무료 회차 ${m.R.n}화 — 최소 ${S.cfg.min}화 이상일 때 산출합니다.</div>`}
     </div>
-    <div class="card span2"><div class="row"><div><h3>회차별 반응 Overlay <span class="tag">다중 Y축</span></h3><div class="desc">음영 = 초반/후반 20% · 최신 ${w.preview}화는 유료 미리보기로 지표 미집계 · 드래그로 구간 확대</div></div><div class="sp"></div><a class="btn sm noprint" href="#/analysis/${id}">반응 분석 · 통계 →</a></div>
+    <div class="card span2"><div class="row"><div><h3>회차별 반응 Overlay <span class="tag">다중 Y축</span></h3><div class="desc">음영 = 초반/후반 20% · 최신 ${w.preview}화는 유료 미리보기로 지표 미집계 · 드래그로 구간 확대</div></div><div class="sp"></div><a class="btn pri noprint" style="height:40px;padding:0 18px;font-size:14px" href="#/analysis/${id}">반응 분석 · 통계 자세히 →</a></div>
       ${overlayControls(id, true)}
-      <div class="chart" style="height:340px"><canvas id="cTrend"></canvas></div><div id="wSel" class="mt" style="font-size:12px"></div></div>
+      <div class="chart" style="height:340px"><canvas id="cTrend"></canvas></div><div id="wSel" class="mt" style="font-size:12px"></div>
+      ${quickStats(w)}</div>
   </div>
   <div class="grid g2 mt">
     <div class="card"><h3>지표 비교 · 같은 순위구간 평균</h3><div class="desc">${m.tier!=null?esc(TIERS[m.tier])+' '+tierIds.length+'작품 평균':'순위구간 없음'}</div>
@@ -1466,6 +1474,28 @@ function bindTestForm(w){
   const p = $('#actPre'); if (p) p.onchange = () => { const T=testSuite(w); const x=T.acts[+p.value]; if (!x) return; const E=T.E; const pre=E.filter(e=>e.n<x.a.ep).slice(-8), post=E.filter(e=>e.n>=x.a.ep).slice(0,8);
     if (!pre.length||!post.length) return toast('조치 전후 회차가 부족합니다');
     $('#raA').value=pre[0].n; $('#raB').value=pre[pre.length-1].n; $('#rbA').value=post[0].n; $('#rbB').value=post[post.length-1].n; run(); };
+}
+
+/* ── 작품 진단용 간략 결과 ── */
+function quickStats(w){
+  if (!ST.ok()) return '';
+  const R = tsModel(w,'sp'), T = testSuite(w), id = w.id;
+  if (R.err && T.err) return `<div class="empty mt" style="font-size:12px">${esc(R.err)}</div>`;
+  const box = (l, v, s, cls='') => `<div class="qs"><span class="l">${l}</span><span class="v num ${cls}">${v}</span><span class="s">${s}</span></div>`;
+  const items = [];
+  if (!R.err){
+    const per = R.useLog ? (Math.exp(R.lin.b)-1)*100 : NaN;
+    items.push(box(`별점 참여 추세 (${R.hasDate?'주당':'회차당'})`, `${per>=0?'+':''}${per.toFixed(2)}%`, sig(R.mk.p) ? `${per<0?'하락':'상승'} 추세가 통계적으로 확실함` : '뚜렷한 추세 없음', per<0&&sig(R.mk.p)?'down':per>0&&sig(R.mk.p)?'up':''));
+    items.push(box('다음 회차 예측', AM.sp.fmt(R.fc[0].mid), `10번 중 8번은 ${AM.sp.fmt(R.fc[0].lo80)}~${AM.sp.fmt(R.fc[0].hi80)}`));
+    items.push(box('반응이 꺾인 회차', R.cps.length ? R.cps.map(c=>c.n+'화').join(', ') : '없음', R.cps.length ? R.cps.map(c=>`${c.chg>=0?'+':''}${(c.chg*100).toFixed(0)}%`).join(' · ')+' 수준 변화' : '평균 수준이 크게 바뀐 지점 없음'));
+  }
+  if (!T.err){
+    const sigs = T.h1.filter(r=>r.mw && ST.bonf(r.mw.p,T.nTests)<0.05);
+    items.push(box('초반 vs 후반 비교', `${sigs.length}/${T.nTests}개 지표`, sigs.length ? '달라짐: '+sigs.map(r=>`${AM[r.k].label} ${r.mb<r.ma?'↓':'↑'}`).join(' · ') : '의미 있게 달라진 지표 없음'));
+  }
+  return `<div class="qsw mt"><div class="row" style="margin-bottom:8px"><b style="font-size:13px">통계 요약</b><span class="muted" style="font-size:12px">공개 ${MATURE_DAYS}일 이상 회차 기준</span><div class="sp"></div>
+    <a class="btn sm noprint" href="#/ts-guide/${id}/sp">시계열 해석</a><a class="btn sm noprint" href="#/test-guide/${id}">가설검정 해석</a></div>
+    <div class="qsg">${items.join('')}</div></div>`;
 }
 
 /* ── 해석 페이지: 시계열 ── */
