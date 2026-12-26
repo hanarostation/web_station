@@ -278,6 +278,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
       <div class="meta">
         <span><span class="dot load" id="dot"></span> <span id="status">데이터 불러오는 중</span></span>
         <label style="display:none">수집 기준 <select id="snapSel"></select></label>
+        <label style="display:none">성인 작품 <select id="adultSel"><option value="exclude">제외</option><option value="include">포함</option></select></label>
         <label>순위 기준일 <select id="rankDate"></select></label>
         <button class="iconbtn" id="reload" title="시트 다시 불러오기">↻</button>
         <button class="iconbtn" id="theme" title="라이트/다크 전환">◐</button>
@@ -383,6 +384,7 @@ const S = {
   rankDate: null, m: new Map(), bench: null, collected: '',
   raw: null, snaps: [], snap: null, prevSnap: null, prevInterest: {}, seriesRows: null,
   watch: store.get('watch', CFG.DEFAULT_WATCH),
+  adult: store.get('adult', 'exclude'),
   actions: store.get('actions', []),
   cfg: Object.assign({min:CFG.MIN_EPS, trim:CFG.TRIM_NOISE}, store.get('cfg', {}))
 };
@@ -398,11 +400,14 @@ function buildDetail(rows){
     const d = dayOf(r['수집 일자']);
     if (d === S.prevSnap) { const v=toNum(r['관심수']); if (isFinite(v)) S.prevInterest[id]=v; }
     if (d !== S.snap) continue;
+    const isAdult = r['성인'] === 'true';
+    if (isAdult) S.hasAdult = true;
+    if (isAdult && S.adult !== 'include') continue;
     let w = S.works.get(id);
     if (!w){
       w = { id, title:r['웹툰 명'], author:r['작가'], summary:r['요약내용'],
             tags:[...new Set((r['해시태그']||'').split(/\s+/).filter(x=>x.startsWith('#')).map(x=>x.slice(1)))],
-            interest:toNum(r['관심수']), totalEp:toNum(r['회차']), days:[], listNo:{}, eps:[] };
+            interest:toNum(r['관심수']), totalEp:toNum(r['회차']), days:[], listNo:{}, eps:[], adult: r['성인']==='true' };
       S.works.set(id, w);
     }
     if (r['연재 요일'] && !w.days.includes(r['연재 요일'])) w.days.push(r['연재 요일']);
@@ -701,7 +706,7 @@ function emptyComments(){
 }
 function attachSuggest(input, box, onPick){
   let items=[], act=-1;
-  const draw = () => { box.innerHTML = items.map((w,i)=>`<div data-i="${i}" class="${i===act?'act':''}"><span>${esc(w.title)} <small>${esc(w.author||'')}</small></span><small>${w.days.join('·')} · ${fmtK(w.interest)}</small></div>`).join(''); box.classList.toggle('show', items.length>0); };
+  const draw = () => { box.innerHTML = items.map((w,i)=>`<div data-i="${i}" class="${i===act?'act':''}"><span>${esc(w.title)}${w.adult?' <small class="down">19</small>':''} <small>${esc(w.author||'')}</small></span><small>${w.days.join('·')} · ${fmtK(w.interest)}</small></div>`).join(''); box.classList.toggle('show', items.length>0); };
   input.addEventListener('input', () => {
     const q = input.value.trim().replace(/^#/,'').toLowerCase(); act=-1;
     if (!q) { items=[]; return draw(); }
@@ -796,7 +801,7 @@ function renderWork(id){
   const jit = i => 12 + ((i*37)%32);
   $('#view').innerHTML = `
   <div class="ph"><div><div class="crumb">SCR-02 · F1 벤치마크 진단</div><h1>작품 진단</h1></div>${workSwitcher('work', id)}</div>
-  <div class="card"><div class="whead"><div><h2>${esc(w.title)}</h2><div class="muted">${esc(w.author)}${w.series?.genre?` · 시리즈 장르 ${esc(w.series.genre)}`:''}</div>
+  <div class="card"><div class="whead"><div><h2>${esc(w.title)}${w.adult?' <span class="pill bad" style="vertical-align:middle">19</span>':''}</h2><div class="muted">${esc(w.author)}${w.series?.genre?` · 시리즈 장르 ${esc(w.series.genre)}`:''}</div>
     <div class="chips"><span class="chip">${rankLabel(m)}${m.ri?` / ${m.ri.n}작품`:''}</span>${m.tier!=null?`<span class="chip">${TIERS[m.tier]}</span>`:''}
       <span class="chip">무료 ${w.free.length}화 · 미리보기 ${w.preview}화</span><span class="chip">관심 ${fmt(w.interest)}${isFinite(w.interestDelta)?` <b class="${w.interestDelta>=0?'up':'down'}">${w.interestDelta>=0?'+':'−'}${fmt(Math.abs(w.interestDelta))}</b> <small class="muted">${esc(S.prevSnap)} 대비</small>`:''}</span>
       ${w.tags.slice(0,6).map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div></div>
@@ -1628,7 +1633,7 @@ async function sbRpc(fn, body){
   if (!r.ok) throw new Error(`Supabase ${fn} HTTP ${r.status}`);
   return r.json();
 }
-const SB_DET = ['수집 일자','웹툰 ID','연재 요일','번호','웹툰 명','작가','요약내용','해시태그','관심수','회차'];
+const SB_DET = ['수집 일자','웹툰 ID','연재 요일','번호','웹툰 명','작가','요약내용','해시태그','관심수','회차','성인'];
 const SB_EP  = ['웹툰 ID','회차 번호','관심수','좋아요 수','별점','별점 참여 수','댓글','수집시간','연재일'];
 const SB_RK  = ['수집 일자','웹툰명','요일','순위'];
 const SB_SR  = ['title','rating','genre','download_count','comment_count','episode_count','collected_at'];
@@ -1691,19 +1696,22 @@ async function load(){
 }
 function applySnapshot(snap){
   S.snap = snap; S.prevSnap = S.snaps[S.snaps.indexOf(snap)-1] || null;
-  S.works = new Map(); S.rank = {}; S.rankMax = {};
+  S.works = new Map(); S.rank = {}; S.rankMax = {}; S.hasAdult = false;
   buildDetail(S.raw.detail); buildEpisodes(S.raw.ep); buildRank(S.raw.rank);
   if (CFG.SUPABASE_URL) S.seriesRows = (S.seriesBy||{})[snap] || null;
   if (S.seriesRows) buildSeries(S.seriesRows);
   S.list = [...S.works.values()].filter(w=>w.title);
   const sel = $('#rankDate'); sel.innerHTML = S.rankDates.map(d=>`<option ${d===S.rankDates[S.rankDates.length-1]?'selected':''}>${d}</option>`).join('');
   S.rankDate = S.rankDates[S.rankDates.length-1] || null;
+  const as = $('#adultSel'); as.value = S.adult; as.parentElement.style.display = S.hasAdult ? '' : 'none';
   const ss = $('#snapSel'); ss.parentElement.style.display = S.snaps.length>1 ? '' : 'none';
   ss.innerHTML = S.snaps.map(d=>`<option ${d===snap?'selected':''}>${d}</option>`).join('');
   S._cm = {};
   computeAll();
   setStatus('ok', `${S.list.length}작품 · 수집 ${S.collected}${S.snaps.length>1?` (${S.snaps.length}회 누적)`:''}`);
 }
+$('#adultSel').onchange = e => { S.adult = e.target.value; store.set('adult', S.adult); applySnapshot(S.snap); route();
+  toast(S.adult==='include' ? '성인 작품을 포함해 벤치마크·경보를 다시 계산했습니다' : '성인 작품을 제외했습니다 (보고서 기준)'); };
 $('#snapSel').onchange = async e => { const s = e.target.value; try { await ensureSnap(s); } catch(err){ toast('수집분을 불러오지 못했습니다'); return; } applySnapshot(s); route(); toast(`${s} 수집분으로 전환했습니다`); };
 $('#rankDate').onchange = e => { S.rankDate = e.target.value; computeAll(); route(); toast(`순위 기준일 ${S.rankDate} 로 다시 계산했습니다`); };
 $('#reload').onclick = () => load();
